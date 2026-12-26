@@ -41,7 +41,8 @@ O Dockerfile cria um serviço HTTP na porta 3000 (ou PORT). Use um provedor com 
 - Diagnósticos por nível com questões do banco original. Revisões de capítulo: regras, erros comuns, vocabulário e itens auditivos. 80% indica desempenho na revisão, não certificação CEFR.
 - Biblioteca com textos e definições originais em francês e menus PT-BR. A tradução integral em português, treino de produção escrita e fala autônoma, jogos especializados e aulas com explicações extensivas são etapas futuras.
 - Cartões de vocabulário e algoritmo SM-2 aproximado; lista de erros; exportação/importação de backup.
-- Sem chamada externa de IA. Integração com Ollama/Qwen pode ser adicionada via backend em etapa futura. Nunca exponha a API do Ollama diretamente à internet.
+- Conversação opcional com ChatGPT: roteiro local personalizado por nível, capítulo, objetivos, gramática, vocabulário, resultados e (se autorizado) até quatro erros recentes. Copie e abra o ChatGPT, envie o roteiro e toque no modo de voz. O link com preenchimento de prompt é experimental e pode não funcionar em todos os dispositivos. Não usa API, não exige chave da OpenAI e não importa as respostas automaticamente. O modo de voz exige internet e respeita os limites da assinatura.
+- Sem chamada externa de IA pelo aplicativo. Integração com Ollama/Qwen pode ser adicionada via backend em etapa futura. Nunca exponha a API do Ollama diretamente à internet.
 - Cache da PWA para o curso, incluindo o catálogo completo, após primeira abertura e instalação do service worker. O pacote de áudio deve ser baixado separadamente por nível.
 
 ## Testes
