@@ -1,0 +1,41 @@
+import http from 'node:http';
+import { readFile, stat, mkdir } from 'node:fs/promises';
+import { dirname, resolve, extname, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { timingSafeEqual } from 'node:crypto';
+import { DatabaseSync } from 'node:sqlite';
+const ROOT=dirname(fileURLToPath(import.meta.url)), PUBLIC=resolve(ROOT,'public');
+const DATA=process.env.DATA_DIR || resolve(ROOT,'data');
+const token=process.env.SYNC_TOKEN || '';
+await mkdir(DATA,{recursive:true,mode:0o700});
+const db=new DatabaseSync(resolve(DATA,'progress.sqlite'));
+db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, payload TEXT NOT NULL)');
+const put=db.prepare('INSERT OR IGNORE INTO events(id,payload) VALUES (?,?)'), list=db.prepare('SELECT payload FROM events');
+const json=(r,code,obj)=>{r.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(obj))};
+const validToken=req=>{let a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token);return token.length>=24 && a.length===b.length && timingSafeEqual(a,b)};
+const validEvent=e=>e && typeof e.id==='string' && /^[a-zA-Z0-9-]{8,90}$/.test(e.id) && ['attempt','chapter','review','card'].includes(e.type) && typeof e.key==='string' && e.key.length<=250 && Number.isFinite(e.at) && JSON.stringify(e).length<=10000;
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.txt':'text/plain'};
+http.createServer(async(req,res)=>{
+ try{
+ const path=new URL(req.url,'http://local').pathname;
+ res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
+ res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+ if(path==='/api/health')return json(res,200,{ok:true,syncConfigured:token.length>=24});
+ if(path==='/api/sync'){
+  if(!validToken(req))return json(res,401,{error:'Chave de sincronização inválida ou servidor não configurado.'});
+  if(req.method==='GET')return json(res,200,{events:list.all().map(r=>JSON.parse(r.payload))});
+  if(req.method!=='POST')return json(res,405,{error:'Método não permitido'});
+  let size=0,parts=[];for await(const chunk of req){size+=chunk.length;if(size>2*1024*1024)return json(res,413,{error:'Lote grande demais'});parts.push(chunk)}
+  let body;try{body=JSON.parse(Buffer.concat(parts))}catch{return json(res,400,{error:'JSON inválido'})}
+  if(!Array.isArray(body.events)||body.events.length>500||!body.events.every(validEvent))return json(res,400,{error:'Eventos inválidos'});
+  db.exec('BEGIN');try{for(const e of body.events)put.run(e.id,JSON.stringify(e));db.exec('COMMIT')}catch(e){db.exec('ROLLBACK');throw e}
+  return json(res,200,{events:list.all().map(r=>JSON.parse(r.payload))});
+ }
+ if(!['GET','HEAD'].includes(req.method))return json(res,405,{error:'Método não permitido'});
+ let file=resolve(PUBLIC,'.'+decodeURIComponent(path==='/'?'/index.html':path));
+ if(!file.startsWith(PUBLIC+sep))return json(res,403,{error:'Acesso negado'});
+ try{if(!(await stat(file)).isFile())throw Error()}catch{return json(res,404,{error:'Arquivo não encontrado'})}
+ res.writeHead(200,{'Content-Type':MIME[extname(file)]||'application/octet-stream','Cache-Control':file.endsWith('.mp3')?'public,max-age=31536000,immutable':'no-cache'});
+ res.end(req.method==='HEAD'?undefined:await readFile(file));
+ }catch(e){console.error(e.message);if(!res.headersSent)json(res,500,{error:'Erro interno'});else res.end()}
+}).listen(Number(process.env.PORT||3000),'0.0.0.0',()=>console.log('Mon Français pronto'));

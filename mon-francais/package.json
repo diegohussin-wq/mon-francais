@@ -1,0 +1,16 @@
+{
+  "name": "mon-francais",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "build:content": "python3 scripts/build_content.py",
+    "prestart": "npm run build:content",
+    "pretest": "npm run build:content"
+  }
+}

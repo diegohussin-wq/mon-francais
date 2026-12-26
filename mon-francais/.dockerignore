@@ -1,0 +1,5 @@
+data
+.git
+tests
+**/__pycache__
+*.zip
