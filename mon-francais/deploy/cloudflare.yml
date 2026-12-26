@@ -1,0 +1,114 @@
+name: Publicar Mon Français
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mon-francais/**'
+      - '.github/workflows/mon-francais-cloudflare.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mon-francais-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'diegohussin-wq/mon-francais' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    defaults:
+      run:
+        working-directory: mon-francais
+    steps:
+      - name: Conferir autorização inicial
+        working-directory: .
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
+        run: |
+          set -eu
+          for key in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID MF_SYNC_TOKEN; do
+            if [ -z "${!key}" ]; then
+              echo "::error::Configure o secret $key no GitHub antes de publicar."
+              exit 1
+            fi
+          done
+          if [ "${#MF_SYNC_TOKEN}" -lt 24 ]; then
+            echo "::error::MF_SYNC_TOKEN precisa ter pelo menos 24 caracteres."
+            exit 1
+          fi
+      - name: Obter código
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Preparar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Testar curso e sincronização
+        run: npm test
+      - name: Instalar ferramentas de áudio offline
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends espeak-ng ffmpeg
+      - name: Gerar curso e pronúncias francesas
+        run: |
+          python3 scripts/build_content.py
+          python3 scripts/build_audio.py
+          python3 - <<'PY'
+          import json, pathlib
+          p=pathlib.Path('public')
+          expected=set(json.loads((p/'catalog.json').read_text())['audio'])
+          actual=set(json.loads((p/'audio-index.json').read_text()))
+          assert expected and expected == actual
+          assert all((p/'audio'/f'{key}.mp3').stat().st_size > 100 for key in expected)
+          print(f'{len(actual)} áudios validados.')
+          PY
+      - name: Provisionar ou reutilizar banco D1
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node scripts/provision_d1.mjs
+      - name: Publicar aplicação
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -eo pipefail
+          npm run deploy:cloudflare | tee "$RUNNER_TEMP/mon-francais-deploy.log"
+      - name: Configurar sincronização privada
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -eo pipefail
+          printf '%s' "$MF_SYNC_TOKEN" | npx --yes wrangler@4.45.0 secret put SYNC_TOKEN --name mon-francais
+      - name: Verificar site publicado
+        run: |
+          set -eo pipefail
+          URL=$(grep -Eo 'https://mon-francais\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/mon-francais-deploy.log" | head -n 1)
+          if [ -z "$URL" ]; then
+            echo "::error::Endereço workers.dev não encontrado; confira o log de publicação."
+            exit 1
+          fi
+          for attempt in 1 2 3 4 5; do
+            if curl -fsS "$URL/api/health" | jq -e '.ok == true and .syncConfigured == true' >/dev/null; then
+              curl -fsS "$URL/catalog.json" | jq -e '.units | length == 48' >/dev/null
+              curl -fsS "$URL/audio-index.json" | jq -e 'length > 0' >/dev/null
+              code=$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/sync")
+              test "$code" = 401
+              printf '### Mon Français publicado\n\n[Abrir aplicativo](%s)\n\nCurso, áudios e autenticação verificados.\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::A aplicação foi enviada, mas a sincronização ainda não respondeu corretamente."
+          exit 1

@@ -52,3 +52,20 @@ npm test
 
 ## Créditos e licença
 FreeLingo © 2026 Arturo Carretero Calvo (@artcc), https://github.com/artcc/freelingo, versão 1.14.90 (arquivos de main consultados em 26/12/2026). Os arquivos originais utilizados estão em upstream/backend/app/data. O código desta adaptação é distribuído sob AGPL-3.0; consulte LICENSE. O catálogo JSON é derivado desses arquivos por scripts/build_content.py. O nome e a interface Mon Français foram criados para esta adaptação, e não constituem um produto oficial do autor original.
+
+## Publicação automática pelo GitHub Actions
+
+A automação `.github/workflows/mon-francais-cloudflare.yml` publica o Worker quando a branch `main` recebe alterações no módulo, ou mediante execução manual. Ela testa o curso, gera todos os MP3s, cria ou reutiliza exclusivamente o banco D1 `mon-francais-progress`, publica o Worker, configura a chave e verifica o site. Os workflows originais do fork foram preservados em `.github/upstream-workflows/`, fora da pasta de execução automática, para não publicar os pacotes do FreeLingo.
+
+Autorização inicial (não envie credenciais em chat nem faça commit delas):
+
+1. Na conta Cloudflare gratuita, abra Workers & Pages e configure o subdomínio workers.dev caso ainda não exista.
+2. Crie um token de API personalizado limitado à própria conta Cloudflare. Permissões de conta: Workers Scripts Write/Edit, D1 Write/Edit, Account Settings Read. Não dê permissões de DNS, cobrança ou administração de tokens. Copie o token uma única vez e armazene-o diretamente em GitHub Actions Secrets.
+3. Em GitHub, Settings > Secrets and variables > Actions, crie os três segredos de repositório:
+   - `CLOUDFLARE_API_TOKEN`: token criado no Cloudflare.
+   - `CLOUDFLARE_ACCOUNT_ID`: identificador da conta Cloudflare (32 caracteres hexadecimais).
+   - `MF_SYNC_TOKEN`: chave aleatória de pelo menos 24 caracteres, escolhida por você e salva no gerenciador de senhas. Use a mesma chave na configuração de cada aparelho.
+4. Na aba Actions do GitHub, habilite a execução de workflows do fork se necessário e abra **Publicar Mon Français** > Run workflow > main. O resultado com o endereço HTTPS aparece no resumo da execução.
+5. Não habilite planos pagos. A automação não modifica a assinatura Cloudflare. O endpoint de sincronização exige chave; o curso estático é público.
+
+Não haverá necessidade de voltar ao painel Cloudflare a cada alteração, enquanto os segredos forem válidos. Revogue ou substitua o token de API no Cloudflare se houver suspeita de vazamento. A execução inicial depende de autorização, e o resultado real do deploy deve ser conferido após o primeiro run. 
