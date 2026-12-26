@@ -2,7 +2,7 @@ import http from 'node:http';
 import { readFile, stat, mkdir } from 'node:fs/promises';
 import { dirname, resolve, extname, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { timingSafeEqual } from 'node:crypto';
+import {validSyncKey,verifySyncAuthorization} from './public/sync-auth.js';
 import { DatabaseSync } from 'node:sqlite';
 const ROOT=dirname(fileURLToPath(import.meta.url)), PUBLIC=resolve(ROOT,'public');
 const DATA=process.env.DATA_DIR || resolve(ROOT,'data');
@@ -12,7 +12,7 @@ const db=new DatabaseSync(resolve(DATA,'progress.sqlite'));
 db.exec('PRAGMA journal_mode=WAL; CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY, payload TEXT NOT NULL)');
 const put=db.prepare('INSERT OR IGNORE INTO events(id,payload) VALUES (?,?)'), list=db.prepare('SELECT payload FROM events');
 const json=(r,code,obj)=>{r.writeHead(code,{'Content-Type':'application/json','Cache-Control':'no-store'});r.end(JSON.stringify(obj))};
-const validToken=req=>{let a=Buffer.from(req.headers.authorization||''),b=Buffer.from('Bearer '+token);return token.length>=24 && a.length===b.length && timingSafeEqual(a,b)};
+const validToken=req=>verifySyncAuthorization(req.headers.authorization,token);
 const validEvent=e=>e && typeof e.id==='string' && /^[a-zA-Z0-9-]{8,90}$/.test(e.id) && ['attempt','chapter','review','card'].includes(e.type) && typeof e.key==='string' && e.key.length<=250 && Number.isFinite(e.at) && JSON.stringify(e).length<=10000;
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.mjs':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json','.webmanifest':'application/manifest+json','.png':'image/png','.mp3':'audio/mpeg','.wav':'audio/wav','.txt':'text/plain'};
 http.createServer(async(req,res)=>{
@@ -20,9 +20,10 @@ http.createServer(async(req,res)=>{
  const path=new URL(req.url,'http://local').pathname;
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Referrer-Policy','no-referrer');
  res.setHeader('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
- if(path==='/api/health')return json(res,200,{ok:true,syncConfigured:token.length>=24});
+ if(path==='/api/health')return json(res,200,{ok:true,syncConfigured:validSyncKey(token)});
  if(path==='/api/sync'){
-  if(!validToken(req))return json(res,401,{error:'Chave de sincronização inválida ou servidor não configurado.'});
+  if(!validSyncKey(token))return json(res,503,{error:'Sincronização ainda não configurada no servidor.'});
+  if(!await validToken(req))return json(res,401,{error:'A chave de sincronização não corresponde à cadastrada.'});
   if(req.method==='GET')return json(res,200,{events:list.all().map(r=>JSON.parse(r.payload))});
   if(req.method!=='POST')return json(res,405,{error:'Método não permitido'});
   let size=0,parts=[];for await(const chunk of req){size+=chunk.length;if(size>2*1024*1024)return json(res,413,{error:'Lote grande demais'});parts.push(chunk)}

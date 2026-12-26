@@ -1,16 +1,9 @@
 // Mon Français — Cloudflare Workers / D1 adapter, AGPL-3.0.
+import {validSyncKey,verifySyncAuthorization} from './public/sync-auth.js';
 const LIMIT=2*1024*1024;
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(status,value)=>new Response(JSON.stringify(value),{status,headers});
 function validEvent(e){return e && typeof e.id==='string' && /^[a-zA-Z0-9-]{8,90}$/.test(e.id) && ['attempt','chapter','review','card'].includes(e.type) && typeof e.key==='string' && e.key.length<=250 && Number.isFinite(e.at) && JSON.stringify(e).length<=10000}
-async function authorize(request,token){
- if(typeof token!=='string'||token.length<24)return false;
- const enc=new TextEncoder();
- const [a,b]=await Promise.all([crypto.subtle.digest('SHA-256',enc.encode(request.headers.get('Authorization')||'')),crypto.subtle.digest('SHA-256',enc.encode('Bearer '+token))]);
- let mismatch=0; const av=new Uint8Array(a),bv=new Uint8Array(b);
- for(let i=0;i<av.length;i++)mismatch|=av[i]^bv[i];
- return mismatch===0;
-}
 async function readBody(request){
  if(Number(request.headers.get('content-length')||0)>LIMIT)throw new RangeError();
  const reader=request.body?.getReader();if(!reader)throw new SyntaxError();
@@ -21,9 +14,10 @@ async function readBody(request){
 export default {
  async fetch(request,env){
   const path=new URL(request.url).pathname;
-  if(path==='/api/health')return json(200,{ok:!!env.DB,syncConfigured:typeof env.SYNC_TOKEN==='string'&&env.SYNC_TOKEN.length>=24&&!!env.DB});
+  if(path==='/api/health')return json(200,{ok:!!env.DB,syncConfigured:validSyncKey(env.SYNC_TOKEN)&&!!env.DB});
   if(path!=='/api/sync'){if(path.startsWith('/api/'))return json(404,{error:'Rota não encontrada'});return env.ASSETS.fetch(request)}
-  if(!await authorize(request,env.SYNC_TOKEN))return json(401,{error:'Chave de sincronização inválida ou servidor não configurado.'});
+  if(!validSyncKey(env.SYNC_TOKEN))return json(503,{error:'Sincronização ainda não configurada no servidor.'});
+  if(!await verifySyncAuthorization(request.headers.get('Authorization'),env.SYNC_TOKEN))return json(401,{error:'A chave de sincronização não corresponde à cadastrada.'});
   if(!env.DB)return json(503,{error:'Banco indisponível'});
   if(!['GET','POST'].includes(request.method))return json(405,{error:'Método não permitido'});
   let body={events:[]};

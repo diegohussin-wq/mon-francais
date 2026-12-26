@@ -50,6 +50,11 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Validar formato da chave
+        env:
+          MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
+        run: |
+          node --input-type=module -e 'import {validSyncKey} from "./public/sync-auth.js"; if(!validSyncKey(process.env.MF_SYNC_TOKEN)){console.error("A chave normalizada deve ter 24 a 512 caracteres, sem caracteres de controle.");process.exit(1)}'
       - name: Testar curso e sincronização
         run: npm test
       - name: Instalar ferramentas de áudio offline
@@ -90,8 +95,10 @@ jobs:
           WRANGLER_SEND_METRICS: 'false'
         run: |
           set -eo pipefail
-          printf '%s' "$MF_SYNC_TOKEN" | npx --yes wrangler@4.45.0 secret put SYNC_TOKEN --name mon-francais
+          node --input-type=module -e 'import {normalizeSyncKey,validSyncKey} from "./public/sync-auth.js"; const key=normalizeSyncKey(process.env.MF_SYNC_TOKEN); if(!validSyncKey(key)){console.error("A chave normalizada deve ter 24 a 512 caracteres, sem caracteres de controle.");process.exit(1)} process.stdout.write(key)' | npx --yes wrangler@4.45.0 secret put SYNC_TOKEN --name mon-francais
       - name: Verificar site publicado
+        env:
+          MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
         run: |
           set -eo pipefail
           URL=$(grep -Eo 'https://mon-francais\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/mon-francais-deploy.log" | head -n 1)
@@ -100,7 +107,7 @@ jobs:
             exit 1
           fi
           for attempt in 1 2 3 4 5; do
-            if curl -fsS "$URL/api/health" | jq -e '.ok == true and .syncConfigured == true' >/dev/null; then
+            if curl -fsS "$URL/api/health" | jq -e '.ok == true and .syncConfigured == true' >/dev/null && node scripts/check_sync.mjs "$URL"; then
               curl -fsS "$URL/catalog.json" | jq -e '.units | length == 48' >/dev/null
               curl -fsS "$URL/audio-index.json" | jq -e 'length > 0' >/dev/null
               code=$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/sync")
@@ -112,3 +119,4 @@ jobs:
           done
           echo "::error::A aplicação foi enviada, mas a sincronização ainda não respondeu corretamente."
           exit 1
+
