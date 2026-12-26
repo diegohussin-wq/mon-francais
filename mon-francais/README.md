@@ -17,8 +17,24 @@ A sincronização utiliza eventos imutáveis com IDs únicos, união e deduplica
 ## Áudio
 O modo local pode usar voz francesa do dispositivo, quando disponível. Para arquivos MP3 pré-gerados, instale espeak-ng e ffmpeg e rode `python3 scripts/build_audio.py`. É voz sintética, não gravação humana. O Dockerfile automatiza a geração durante o build (pode demorar). Na tela Configurações, escolha o nível e baixe seus áudios para uso offline. Sem os MP3 ou uma voz francesa local, o áudio não estará disponível. Os arquivos MP3 ainda não foram gerados neste ambiente.
 
-## Hospedagem
-No provedor, configure o diretório raiz do serviço como `mon-francais`. O Dockerfile cria um serviço HTTP na porta 3000 (ou PORT). Use um provedor com HTTPS e volume persistente para DATA_DIR. O serviço não foi publicado. Configure um plano/volume compatíveis com a necessidade de persistência antes da publicação. A infraestrutura poderá ter custo, mesmo sem IA.
+## Hospedagem — Cloudflare Workers + D1 (preferencial para uso individual)
+
+O adaptador `worker.mjs` oferece a mesma API de sincronização do servidor Node, usando um banco D1 persistente e arquivos estáticos servidos pelo Worker. Não depende de computador ligado, de IA ou de banco SQLite em disco de servidor. Os planos gratuitos têm limites de utilização e devem ser escolhidos na conta Cloudflare; não habilite recursos pagos se não desejar cobranças.
+
+No painel Cloudflare:
+1. Abra Compute (Workers & Pages), escolha criar uma aplicação Worker e importe o repositório `diegohussin-wq/mon-francais` pelo GitHub.
+2. Escolha a branch `main`, nome do Worker `mon-francais` e diretório raiz `mon-francais`.
+3. Comando de build: `npm run build:cloudflare`; comando de deploy: `npm run deploy:cloudflare`. O Wrangler 4.45.0 deve provisionar a D1 `mon-francais-progress` automaticamente (binding `DB`). Se o provisionamento automático não estiver disponível, crie a D1 e preencha seu ID na configuração Wrangler.
+4. No Worker publicado, abra Settings > Variables and Secrets. Adicione uma variável do tipo Secret chamada `SYNC_TOKEN` com uma chave aleatória própria de pelo menos 24 caracteres. Nunca inclua essa chave no GitHub. Configure a mesma chave na tela Configurações do aplicativo em cada aparelho.
+5. Abra o endereço HTTPS `.workers.dev` que aparecer no painel. Verifique `/api/health`: `ok` e `syncConfigured` devem ser verdadeiros. Faça uma revisão em um aparelho, sincronize, abra o aplicativo no outro, confirme o progresso e instale a PWA.
+
+O build tenta produzir MP3s quando espeak-ng e ffmpeg estão disponíveis ou quando o ambiente permite instalá-los. Se o ambiente não der suporte à instalação, ele registra um aviso e o aplicativo oferece o recurso de voz do dispositivo. Nesse caso, áudio offline pré-gerado ainda precisa de um build em máquina com essas dependências. Não foi executado um deploy real neste ambiente; o teste do adaptador D1 usa SQLite local com uma interface equivalente, não um banco Cloudflare remoto.
+
+Também é possível executar `npm run build:cloudflare` e `npm run deploy:cloudflare` na pasta do módulo em uma máquina Linux com Python 3, Node e Wrangler autenticado na sua conta Cloudflare.
+
+### Alternativa: servidor Docker
+
+O Dockerfile cria um serviço HTTP na porta 3000 (ou PORT). Use um provedor com HTTPS, diretório raiz `mon-francais` e volume persistente para DATA_DIR. O armazenamento em disco persistente poderá ter custo. 
 
 ## Conteúdo/sistema de estudo
 - Curso A1–C2: navegação livre, capítulos, pré-teste e prática com questões montadas deterministicamente a partir dos conteúdos estáticos.

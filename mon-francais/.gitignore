@@ -2,3 +2,7 @@ data/
 **/__pycache__/
 public/audio/
 public/catalog.json
+.wrangler/
+.dev.vars*
+.env*
+node_modules/

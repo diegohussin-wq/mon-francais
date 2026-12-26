@@ -11,6 +11,8 @@
     "test": "node --test tests/*.test.mjs",
     "build:content": "python3 scripts/build_content.py",
     "prestart": "npm run build:content",
-    "pretest": "npm run build:content"
+    "pretest": "npm run build:content",
+    "build:cloudflare": "sh scripts/build_cloudflare.sh",
+    "deploy:cloudflare": "npx wrangler@4.45.0 deploy"
   }
 }
