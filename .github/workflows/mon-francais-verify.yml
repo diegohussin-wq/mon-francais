@@ -1,0 +1,50 @@
+name: Verificar sincronização em produção
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/mon-francais-verify.yml']
+permissions:
+  contents: read
+jobs:
+  verificar:
+    if: github.repository == 'diegohussin-wq/mon-francais' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Conferir versões ativas
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          node --input-type=module <<'JS'
+          const r=await fetch('https://api.cloudflare.com/client/v4/accounts/'+process.env.CLOUDFLARE_ACCOUNT_ID+'/workers/scripts/mon-francais/deployments',{headers:{Authorization:'Bearer '+process.env.CLOUDFLARE_API_TOKEN}});
+          const b=await r.json();
+          const first=b.result?.deployments?.[0]??(Array.isArray(b.result)?b.result[0]:null);
+          console.log('Consulta de deployments: HTTP '+r.status);
+          if(first)console.log('Versões ativas e percentuais: '+JSON.stringify((first.versions??[]).map(v=>({version_id:v.version_id,percentage:v.percentage}))));
+          JS
+      - name: Verificar sem republicar
+        working-directory: mon-francais
+        env:
+          MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
+        run: |
+          set -eu
+          URL=https://mon-francais.diegohussin.workers.dev
+          for attempt in $(seq 1 8); do
+            echo "Teste $attempt/8"
+            if node scripts/check_sync.mjs "$URL"; then
+              # Require a second successful run to avoid declaring an intermittent service healthy.
+              sleep 2
+              if node scripts/check_sync.mjs "$URL"; then exit 0; fi
+            fi
+            sleep 8
+          done
+          echo "::error::Autenticação de produção continua indisponível ou intermitente."
+          exit 1
