@@ -1,0 +1,524 @@
+{
+  "verbes-frequents-present": {
+    "Nous finissons le travail à six heures.": "Terminamos o trabalho às seis horas.",
+    "Vous faites du sport ?": "Vocês praticam esportes?",
+    "Elle prend le train et vient chez nous.": "Ela pega o trem e vem à nossa casa.",
+    "Nous buvons de l'eau.": "Nós bebemos água."
+  },
+  "verbe-etre": {
+    "Je suis étudiant.": "Eu sou estudante.",
+    "Tu es français ?": "Você é francês?",
+    "Nous sommes fatigués.": "Estamos cansados.",
+    "Elles sont espagnoles.": "Elas são espanholas."
+  },
+  "verbe-avoir": {
+    "J'ai deux frères.": "Tenho dois irmãos.",
+    "Quel âge as-tu ?": "Quantos anos você tem?",
+    "Nous avons faim.": "Estamos com fome.",
+    "Elle a une belle maison.": "Ela tem uma casa bonita."
+  },
+  "pronoms-sujets": {
+    "Je parle français.": "Falo francês.",
+    "Tu habites où ?": "Onde você mora?",
+    "Vous êtes très aimable.": "O senhor / A senhora é muito gentil.",
+    "On va au restaurant ce soir.": "Vamos ao restaurante esta noite."
+  },
+  "articles-definis": {
+    "Le livre est sur la table.": "O livro está sobre a mesa.",
+    "Les enfants jouent dans le jardin.": "As crianças brincam no jardim.",
+    "Je vais au cinéma.": "Vou ao cinema.",
+    "C'est la maison du professeur.": "É a casa do professor."
+  },
+  "genre-noms": {
+    "Le garçon est gentil.": "O menino é gentil.",
+    "La fille est intelligente.": "A menina é inteligente.",
+    "Le musée est fermé le mardi.": "O museu está fechado às terças-feiras.",
+    "La liberté est un droit fondamental.": "A liberdade é um direito fundamental."
+  },
+  "articles-indefinis": {
+    "J'ai un chien.": "Tenho um cachorro.",
+    "Il y a une pharmacie au coin.": "Há uma farmácia na esquina.",
+    "Elle a des amis à Paris.": "Ela tem amigos em Paris.",
+    "Je n'ai pas de voiture.": "Não tenho carro."
+  },
+  "cest-il-est": {
+    "C'est mon frère.": "É meu irmão.",
+    "Il est très sympa.": "Ele é muito simpático.",
+    "C'est une belle ville.": "É uma cidade bonita.",
+    "Elle est avocate.": "Ela é advogada."
+  },
+  "adjectifs-possessifs": {
+    "Mon frère habite à Lyon.": "Meu irmão mora em Lyon.",
+    "Ma sœur est avocate.": "Minha irmã é advogada.",
+    "Mon amie Sophie vient ce soir.": "Minha amiga Sophie vem esta noite.",
+    "Leurs enfants sont adorables.": "Os filhos deles são adoráveis."
+  },
+  "adjectifs-qualificatifs": {
+    "Une maison blanche.": "Uma casa branca.",
+    "Un petit chien.": "Um cachorro pequeno.",
+    "Des livres intéressants.": "Livros interessantes.",
+    "Une belle voiture rouge.": "Um belo carro vermelho."
+  },
+  "accord-adjectifs": {
+    "Il est grand. → Elle est grande.": "Ele é alto. → Ela é alta.",
+    "Ils sont heureux. → Elles sont heureuses.": "Eles estão felizes. → Elas estão felizes.",
+    "Des problèmes généraux.": "Problemas gerais.",
+    "Des robes élégantes.": "Vestidos elegantes."
+  },
+  "verbes-er-present": {
+    "Je parle français et anglais.": "Falo francês e inglês.",
+    "Tu habites à Paris ?": "Você mora em Paris?",
+    "Nous travaillons ensemble.": "Trabalhamos juntos.",
+    "Ils aiment le cinéma.": "Eles gostam de cinema."
+  },
+  "verbes-pronominaux": {
+    "Je me lève à sept heures.": "Levanto-me às sete horas.",
+    "Tu te douches le matin ?": "Você toma banho de manhã?",
+    "Nous nous rencontrons au café.": "Nós nos encontramos no café.",
+    "Il ne se couche pas tôt.": "Ele não se deita cedo."
+  },
+  "heures": {
+    "Quelle heure est-il ?": "Que horas são?",
+    "Il est huit heures.": "São oito horas.",
+    "Il est deux heures et demie.": "São duas e meia.",
+    "Le cours commence à neuf heures.": "A aula começa às nove horas."
+  },
+  "aimer-detester": {
+    "J'aime le chocolat.": "Gosto de chocolate.",
+    "Je déteste faire la vaisselle.": "Detesto lavar a louça.",
+    "Tu aimes danser ? — Oui, j'adore !": "Você gosta de dançar? — Sim, adoro!",
+    "Je n'aime pas le café. — Moi non plus.": "Não gosto de café. — Eu também não."
+  },
+  "articles-partitifs": {
+    "Je mange du pain et de la confiture.": "Como pão e geleia.",
+    "Tu veux de l'eau ?": "Você quer água?",
+    "Je ne bois pas de café.": "Não bebo café.",
+    "Un verre de vin, s'il vous plaît.": "Uma taça de vinho, por favor."
+  },
+  "negation-simple": {
+    "Je ne parle pas chinois.": "Não falo chinês.",
+    "Il n'aime pas les légumes.": "Ele não gosta de legumes.",
+    "Nous n'avons pas d'enfants.": "Não temos filhos.",
+    "Je ne me souviens pas.": "Não me lembro."
+  },
+  "il-y-a": {
+    "Il y a une boulangerie au coin de la rue.": "Há uma padaria na esquina da rua.",
+    "Il y a beaucoup de touristes à Paris.": "Há muitos turistas em Paris.",
+    "Il n'y a pas de problème.": "Não há problema.",
+    "Est-ce qu'il y a un médecin ici ?": "Há algum médico aqui?"
+  },
+  "prepositions-lieu": {
+    "La boulangerie est à côté de la pharmacie.": "A padaria fica ao lado da farmácia.",
+    "Le chat est sous la table.": "O gato está debaixo da mesa.",
+    "Il y a un jardin derrière la maison.": "Há um jardim atrás da casa.",
+    "La gare est loin d'ici.": "A estação fica longe daqui."
+  },
+  "aller-a-chez": {
+    "Je vais au cinéma ce soir.": "Vou ao cinema esta noite.",
+    "Tu vas chez le dentiste ?": "Você vai ao dentista?",
+    "Nous allons à la plage.": "Vamos à praia.",
+    "Elle va aux Pays-Bas.": "Ela vai aos Países Baixos."
+  },
+  "futur-proche": {
+    "Je vais téléphoner à Marie.": "Vou telefonar para Marie.",
+    "Qu'est-ce que tu vas faire ce week-end ?": "O que você vai fazer neste fim de semana?",
+    "Il va neiger demain.": "Vai nevar amanhã.",
+    "Nous allons visiter le musée.": "Vamos visitar o museu."
+  },
+  "vouloir-pouvoir-devoir": {
+    "Je veux apprendre le français.": "Quero aprender francês.",
+    "Tu peux m'aider ?": "Você pode me ajudar?",
+    "Nous devons partir à huit heures.": "Precisamos sair às oito horas.",
+    "Elle ne peut pas venir ce soir.": "Ela não pode vir esta noite."
+  },
+  "jours-semaine": {
+    "Le lundi, j'ai cours de français.": "Às segundas-feiras tenho aula de francês.",
+    "On se voit mardi prochain.": "Nós nos vemos na próxima terça-feira.",
+    "Mon anniversaire est en avril.": "Meu aniversário é em abril.",
+    "Je travaille le matin et j'étudie l'après-midi.": "Trabalho de manhã e estudo à tarde."
+  },
+  "passe-compose-avoir": {
+    "Hier, j'ai mangé au restaurant.": "Ontem comi no restaurante.",
+    "Tu as fini tes devoirs ?": "Você terminou a lição de casa?",
+    "Nous avons vendu la maison.": "Vendemos a casa.",
+    "Elles ont parlé avec le directeur.": "Elas falaram com o diretor."
+  },
+  "passe-compose-etre": {
+    "Je suis allé au cinéma.": "Fui ao cinema.",
+    "Elle est partie hier soir.": "Ela saiu ontem à noite.",
+    "Nous sommes arrivés en retard.": "Chegamos atrasados.",
+    "Elles sont nées en France.": "Elas nasceram na França."
+  },
+  "participes-passes": {
+    "J'ai fait mes devoirs.": "Fiz minha lição de casa.",
+    "Tu as vu ce film ?": "Você viu esse filme?",
+    "Elle a pris le train.": "Ela pegou o trem.",
+    "Nous avons bu un café.": "Tomamos um café."
+  },
+  "accord-participe-etre": {
+    "Marie est arrivée à huit heures.": "Marie chegou às oito horas.",
+    "Pierre et Paul sont partis ensemble.": "Pierre e Paul saíram juntos.",
+    "Mes sœurs sont nées en Italie.": "Minhas irmãs nasceram na Itália.",
+    "Elle s'est réveillée tôt.": "Ela acordou cedo."
+  },
+  "imparfait": {
+    "Quand j'étais petit, j'habitais à Lyon.": "Quando eu era pequeno, morava em Lyon.",
+    "Il pleuvait quand je suis sorti.": "Chovia quando saí.",
+    "Nous allions à la plage tous les étés.": "Íamos à praia todos os verões.",
+    "Tu étudiais quand je t'ai appelé.": "Você estava estudando quando liguei para você."
+  },
+  "passe-compose-vs-imparfait": {
+    "Il faisait beau, je suis allé me promener.": "Fazia bom tempo, então fui passear.",
+    "Je lisais quand quelqu'un a frappé à la porte.": "Eu estava lendo quando alguém bateu à porta.",
+    "Avant, j'habitais à Paris, puis j'ai déménagé à Lyon.": "Antes eu morava em Paris, depois me mudei para Lyon.",
+    "Quand elle est entrée, tout le monde parlait.": "Quando ela entrou, todos estavam conversando."
+  },
+  "description-passee": {
+    "Il faisait nuit, la rue était déserte.": "Era noite, a rua estava deserta.",
+    "Elle portait un manteau noir et avait l'air fatiguée.": "Ela usava um casaco preto e parecia cansada.",
+    "Dans le jardin, il y avait des roses magnifiques.": "No jardim havia rosas magníficas.",
+    "Je me sentais heureux ce jour-là.": "Eu me sentia feliz naquele dia."
+  },
+  "pronoms-cod": {
+    "Tu connais Marie ? — Oui, je la connais.": "Você conhece Marie? — Sim, eu a conheço.",
+    "Il lit le journal tous les jours. — Il le lit.": "Ele lê o jornal todos os dias. — Ele o lê.",
+    "Vous prenez les clés ? — Oui, je les prends.": "Vocês vão pegar as chaves? — Sim, eu as pego.",
+    "Je ne l'aime pas, ce film.": "Não gosto dele, desse filme."
+  },
+  "pronoms-coi": {
+    "Je lui ai parlé hier.": "Falei com ele/ela ontem.",
+    "Tu peux leur donner le livre ?": "Você pode dar o livro a eles/elas?",
+    "Elle lui téléphone tous les jours.": "Ela telefona para ele/ela todos os dias.",
+    "Je ne leur ai pas répondu.": "Não respondi a eles/elas."
+  },
+  "pronoms-y-en": {
+    "Tu vas à la poste ? — Oui, j'y vais.": "Você vai aos correios? — Sim, vou lá.",
+    "Tu as du sucre ? — Oui, j'en ai.": "Você tem açúcar? — Sim, tenho.",
+    "Il revient de Londres ? — Il en revient demain.": "Ele volta de Londres? — Volta de lá amanhã.",
+    "Combien de frères as-tu ? — J'en ai deux.": "Quantos irmãos você tem? — Tenho dois."
+  },
+  "ordre-pronoms": {
+    "Tu me le prêtes ?": "Você me empresta isso?",
+    "Je le lui ai déjà dit.": "Já disse isso a ele/ela.",
+    "Elle nous en a parlé.": "Ela nos falou disso.",
+    "Donne-le-moi !": "Dê isso a mim!"
+  },
+  "comparatifs": {
+    "Elle est plus grande que moi.": "Ela é mais alta do que eu.",
+    "Ce film est moins intéressant que le livre.": "Esse filme é menos interessante do que o livro.",
+    "Il court aussi vite que son frère.": "Ele corre tão rápido quanto o irmão.",
+    "J'ai autant de travail que toi.": "Tenho tanto trabalho quanto você."
+  },
+  "superlatifs": {
+    "C'est le plus grand musée de Paris.": "É o maior museu de Paris.",
+    "Marie est la plus jeune de la classe.": "Marie é a mais jovem da turma.",
+    "Ce sont les moins chers du marché.": "São os mais baratos do mercado.",
+    "C'est la meilleure boulangerie du quartier.": "É a melhor padaria do bairro."
+  },
+  "meilleur-mieux": {
+    "Ce restaurant est meilleur que l'autre.": "Este restaurante é melhor que o outro.",
+    "Elle cuisine mieux que moi.": "Ela cozinha melhor do que eu.",
+    "Ce sont les meilleures vacances de ma vie !": "São as melhores férias da minha vida!",
+    "Il va mieux aujourd'hui.": "Ele está melhor hoje."
+  },
+  "imperatif-affirmatif": {
+    "Parle plus fort !": "Fale mais alto!",
+    "Allons au cinéma !": "Vamos ao cinema!",
+    "Finissez vos devoirs !": "Terminem a lição de casa!",
+    "Sois gentil avec ta sœur !": "Seja gentil com sua irmã!"
+  },
+  "imperatif-negatif": {
+    "Ne parle pas si vite !": "Não fale tão rápido!",
+    "N'oubliez pas vos clés !": "Não se esqueçam das chaves!",
+    "Ne te lève pas, je t'en prie.": "Não se levante, por favor.",
+    "Ne me le dites pas !": "Não me contem isso!"
+  },
+  "pronoms-imperatif": {
+    "Donne-moi le sel, s'il te plaît.": "Passe-me o sal, por favor.",
+    "Explique-le-leur !": "Explique isso a eles!",
+    "Ne me le donne pas !": "Não me dê isso!",
+    "Vas-y ! / N'y va pas !": "Vá lá! / Não vá lá!"
+  },
+  "imperatif-irregulier": {
+    "Sois à l'heure !": "Seja pontual!",
+    "Ayez un peu de patience !": "Tenham um pouco de paciência!",
+    "Sache que je t'attendrai.": "Saiba que vou esperar você.",
+    "Veuillez remplir ce formulaire.": "Por favor, preencha este formulário."
+  },
+  "futur-simple": {
+    "Je partirai demain matin.": "Partirei amanhã de manhã.",
+    "Nous serons là à huit heures.": "Estaremos lá às oito horas.",
+    "Elle pourra venir samedi.": "Ela poderá vir no sábado.",
+    "Quand est-ce que tu auras les résultats ?": "Quando você terá os resultados?"
+  },
+  "conditionnel-present": {
+    "Je voudrais un renseignement, s'il vous plaît.": "Gostaria de uma informação, por favor.",
+    "J'aimerais apprendre le français.": "Gostaria de aprender francês.",
+    "Tu devrais voir ce film, il est excellent.": "Você deveria ver esse filme, ele é excelente.",
+    "Si je pouvais, je partirais en vacances.": "Se eu pudesse, sairia de férias."
+  },
+  "si-present-futur": {
+    "S'il fait beau demain, nous irons à la plage.": "Se fizer bom tempo amanhã, iremos à praia.",
+    "Si tu as soif, il y a de l'eau dans le frigo.": "Se você estiver com sede, há água na geladeira.",
+    "Si vous êtes perdus, appelez-moi !": "Se vocês estiverem perdidos, liguem para mim!",
+    "Si elle arrive en retard, on commencera sans elle.": "Se ela chegar atrasada, começaremos sem ela."
+  },
+  "connecteurs-temporels": {
+    "D'abord, je suis allé à la boulangerie. Ensuite, j'ai pris le bus.": "Primeiro fui à padaria. Depois peguei o ônibus.",
+    "J'ai cherché mes clés partout. Finalement, je les ai trouvées dans mon sac.": "Procurei minhas chaves por toda parte. Por fim, encontrei-as na bolsa.",
+    "Soudain, un chien a traversé la rue.": "De repente, um cachorro atravessou a rua.",
+    "Nous avons visité le musée, puis nous sommes allés au restaurant.": "Visitamos o museu, depois fomos ao restaurante."
+  },
+  "style-indirect-present": {
+    "Il dit qu'il est malade.": "Ele diz que está doente.",
+    "Elle me demande si je veux un café.": "Ela me pergunta se quero um café.",
+    "Je ne sais pas où elle habite.": "Não sei onde ela mora.",
+    "Il explique comment on peut y aller.": "Ele explica como podemos ir até lá."
+  },
+  "relatifs-simples": {
+    "La femme qui parle est ma mère.": "A mulher que está falando é minha mãe.",
+    "Le film que j'ai vu hier était ennuyeux.": "O filme que vi ontem era chato.",
+    "C'est le village où je suis né.": "É o povoado onde nasci.",
+    "Le jour où on s'est rencontrés, il pleuvait.": "No dia em que nos conhecemos, chovia."
+  },
+  "subjonctif-present": {
+    "Il faut que tu viennes.": "É preciso que você venha.",
+    "Je veux que vous soyez à l'heure.": "Quero que vocês cheguem na hora.",
+    "Il est important que nous fassions attention.": "É importante que tenhamos cuidado.",
+    "J'aimerais qu'elle aille mieux.": "Gostaria que ela melhorasse."
+  },
+  "subjonctif-necessite": {
+    "Il faut que tu finisses tes devoirs.": "É preciso que você termine a lição de casa.",
+    "Il est nécessaire que nous réservions à l'avance.": "É necessário que reservemos com antecedência.",
+    "Il faut être patient. (pas de changement de sujet)": "É preciso ter paciência. (sem mudança de sujeito)",
+    "Il est indispensable qu'elle prenne ce médicament.": "É indispensável que ela tome este medicamento."
+  },
+  "subjonctif-volonte": {
+    "Je veux que tu m'accompagnes.": "Quero que você me acompanhe.",
+    "Elle souhaite que son fils fasse des études.": "Ela deseja que o filho faça estudos superiores.",
+    "Le directeur exige que tout le monde soit présent.": "O diretor exige que todos estejam presentes.",
+    "J'aimerais que vous m'expliquiez ce problème.": "Gostaria que vocês me explicassem este problema."
+  },
+  "subjonctif-emotion": {
+    "Je suis content que tu sois venu.": "Estou feliz por você ter vindo.",
+    "Elle regrette que nous ne puissions pas rester.": "Ela lamenta que não possamos ficar.",
+    "J'ai peur qu'il ne comprenne pas.": "Tenho medo de que ele não entenda.",
+    "C'est dommage que vous partiez déjà.": "É uma pena que vocês já estejam indo embora."
+  },
+  "subjonctif-doute": {
+    "Je ne pense pas qu'il pleuve demain.": "Não acho que vá chover amanhã.",
+    "Je doute que ce soit la bonne solution.": "Duvido que essa seja a solução certa.",
+    "Il est possible que nous partions plus tôt.": "É possível que saiamos mais cedo.",
+    "Penses-tu qu'elle vienne ?": "Você acha que ela virá?"
+  },
+  "subjonctif-opinion": {
+    "C'est important que tu sois à l'heure.": "É importante que você chegue na hora.",
+    "Il est normal que vous ayez des doutes.": "É normal que vocês tenham dúvidas.",
+    "C'est bizarre qu'il ne soit pas encore arrivé.": "É estranho que ele ainda não tenha chegado.",
+    "Il vaut mieux que nous partions avant la nuit.": "É melhor sairmos antes de anoitecer."
+  },
+  "accord-participe-avoir": {
+    "Les pommes que j'ai mangées étaient délicieuses.": "As maçãs que comi estavam deliciosas.",
+    "Cette lettre, je l'ai écrite hier.": "Esta carta, escrevi-a ontem.",
+    "J'ai acheté des fleurs.": "Comprei flores.",
+    "Les filles que j'ai rencontrées sont sympas.": "As meninas que conheci são simpáticas."
+  },
+  "plus-que-parfait": {
+    "Quand je suis arrivé, il était déjà parti.": "Quando cheguei, ele já tinha ido embora.",
+    "Elle avait réservé une table avant de venir.": "Ela tinha reservado uma mesa antes de vir.",
+    "Si j'avais su, je ne serais pas venu.": "Se eu soubesse, não teria vindo.",
+    "Il m'a dit qu'il n'avait pas reçu mon message.": "Ele me disse que não tinha recebido minha mensagem."
+  },
+  "passif": {
+    "Ce livre a été écrit par un auteur français.": "Este livro foi escrito por um autor francês.",
+    "La décision sera annoncée demain.": "A decisão será anunciada amanhã.",
+    "Il est respecté de tous ses collègues.": "Ele é respeitado por todos os colegas.",
+    "Le voleur a été arrêté par la police.": "O ladrão foi preso pela polícia."
+  },
+  "on-impersonnel": {
+    "On parle français au Québec.": "Fala-se francês no Quebec.",
+    "On m'a dit que tu déménageais.": "Disseram-me que você estava se mudando.",
+    "On va au restaurant ce soir ?": "Vamos ao restaurante esta noite?",
+    "On ne peut pas toujours gagner.": "Não se pode ganhar sempre."
+  },
+  "forme-passive-pronominale": {
+    "Ce plat se mange froid.": "Este prato é servido frio.",
+    "Le français se parle sur tous les continents.": "O francês é falado em todos os continentes.",
+    "Cette chemise se lave à 30 degrés.": "Esta camisa deve ser lavada a 30 graus.",
+    "Les erreurs se corrigent facilement.": "Os erros são facilmente corrigidos."
+  },
+  "pronoms-relatifs-simples": {
+    "Le monsieur qui porte un chapeau est mon voisin.": "O senhor que usa chapéu é meu vizinho.",
+    "La chanson que tu écoutes est très belle.": "A canção que você está ouvindo é muito bonita.",
+    "La ville où j'habite est très animée.": "A cidade onde moro é muito movimentada.",
+    "Le jour où on s'est rencontrés, il neigeait.": "No dia em que nos conhecemos, nevava."
+  },
+  "pronoms-relatifs-composes": {
+    "Le projet sur lequel je travaille est confidentiel.": "O projeto no qual trabalho é confidencial.",
+    "La table sous laquelle le chat s'est caché.": "A mesa sob a qual o gato se escondeu.",
+    "Les amis avec lesquels je voyage.": "Os amigos com os quais viajo.",
+    "Le problème auquel je pense.": "O problema no qual estou pensando."
+  },
+  "dont": {
+    "Le film dont je t'ai parlé est en salle.": "O filme de que lhe falei está em cartaz.",
+    "L'auteur dont j'admire l'œuvre.": "O autor cuja obra admiro.",
+    "C'est un résultat dont je suis fier.": "É um resultado do qual me orgulho.",
+    "La ville dont je viens.": "A cidade de onde venho."
+  },
+  "si-imparfait-conditionnel": {
+    "Si j'avais plus de temps, j'apprendrais le piano.": "Se eu tivesse mais tempo, aprenderia a tocar piano.",
+    "Si tu habitais plus près, on se verrait plus souvent.": "Se você morasse mais perto, nos veríamos com mais frequência.",
+    "Si j'étais toi, j'accepterais cette offre.": "Se eu fosse você, aceitaria esta oferta.",
+    "S'il faisait beau, on irait à la plage.": "Se fizesse bom tempo, iríamos à praia."
+  },
+  "conditionnel-passe": {
+    "J'aurais dû t'écouter.": "Eu deveria ter ouvido você.",
+    "Tu aurais pu me le dire plus tôt !": "Você poderia ter me contado isso mais cedo!",
+    "Si j'avais su, je serais venu(e).": "Se eu soubesse, teria vindo.",
+    "Elle aurait aimé être là.": "Ela teria gostado de estar lá."
+  },
+  "concordance-temps": {
+    "Il a dit qu'il était malade.": "Ele disse que estava doente.",
+    "Elle m'a dit qu'elle avait fini son travail.": "Ela me disse que tinha terminado o trabalho.",
+    "Ils ont annoncé qu'ils partiraient le lendemain.": "Eles anunciaram que sairiam no dia seguinte.",
+    "Il a expliqué qu'il allait déménager.": "Ele explicou que ia se mudar."
+  },
+  "connecteurs-logiques": {
+    "Je suis resté chez moi parce qu'il pleuvait.": "Fiquei em casa porque chovia.",
+    "Il a beaucoup travaillé, donc il a réussi.": "Ele trabalhou muito, portanto conseguiu.",
+    "Il est malade, pourtant il est venu travailler.": "Ele está doente, contudo veio trabalhar.",
+    "Bien qu'il soit timide, il a fait un discours.": "Embora seja tímido, fez um discurso."
+  },
+  "discours-indirect-passe": {
+    "Il a dit qu'il viendrait le lendemain.": "Ele disse que viria no dia seguinte.",
+    "Elle m'a demandé si j'avais faim.": "Ela me perguntou se eu estava com fome.",
+    "Il voulait savoir où j'habitais.": "Ele queria saber onde eu morava.",
+    "Le professeur nous a dit de faire l'exercice.": "O professor nos disse para fazer o exercício."
+  },
+  "subjonctif-passe": {
+    "Je suis content que tu sois venu.": "Estou feliz por você ter vindo.",
+    "Je doute qu'il ait compris la question.": "Duvido que ele tenha entendido a pergunta.",
+    "C'est le meilleur film que j'aie jamais vu.": "É o melhor filme que já vi.",
+    "Il est possible qu'elle se soit trompée.": "É possível que ela tenha se enganado."
+  },
+  "concordance-subjonctif": {
+    "Il fallait que tu viennes. (courant)": "Era preciso que você viesse. (uso corrente)",
+    "Il fallait que tu vinsses. (littéraire, rare)": "Era preciso que você viesse. (literário, raro)",
+    "Je voulais qu'il ait terminé avant ce soir.": "Eu queria que ele tivesse terminado antes desta noite.",
+    "Je ne pensais pas qu'elle puisse le faire. (courant)": "Eu não achava que ela pudesse fazê-lo. (uso corrente)"
+  },
+  "subjonctif-conjonctions": {
+    "Bien qu'il soit tard, je vais t'appeler.": "Embora seja tarde, vou ligar para você.",
+    "Je répète pour que tout le monde comprenne.": "Repito para que todos entendam.",
+    "Attends ici jusqu'à ce que je revienne.": "Espere aqui até que eu volte.",
+    "Tu peux venir à condition que tu sois à l'heure.": "Você pode vir, desde que chegue na hora."
+  },
+  "gerondif": {
+    "J'écoute de la musique en travaillant.": "Ouço música enquanto trabalho.",
+    "Il est sorti en claquant la porte.": "Ele saiu batendo a porta.",
+    "En faisant du sport, on reste en forme.": "Praticando esportes, mantemos a forma.",
+    "Tout en étant d'accord, je reste prudent.": "Mesmo estando de acordo, continuo prudente."
+  },
+  "participe-present": {
+    "Les personnes ayant un billet peuvent entrer.": "As pessoas que têm ingresso podem entrar.",
+    "Ne sachant pas la réponse, j'ai gardé le silence.": "Como não sabia a resposta, fiquei em silêncio.",
+    "C'est une histoire passionnante.": "É uma história fascinante.",
+    "Les employés travaillant de nuit ont une prime.": "Os funcionários que trabalham à noite recebem um adicional."
+  },
+  "participes-composes": {
+    "Ayant terminé son rapport, il est parti.": "Tendo terminado o relatório, ele saiu.",
+    "Étant arrivés en avance, nous avons attendu.": "Como tínhamos chegado cedo, esperamos.",
+    "S'étant entraînée tous les jours, elle a gagné.": "Por ter treinado todos os dias, ela venceu.",
+    "N'ayant pas reçu de réponse, j'ai relancé.": "Como não recebi resposta, voltei a cobrar."
+  },
+  "connecteurs-avances": {
+    "En raison des travaux, la route est fermée.": "Devido às obras, a estrada está fechada.",
+    "Il a tellement crié, au point que tout le monde s'est retourné.": "Ele gritou tanto que todos se viraram.",
+    "Certes, le projet est ambitieux, mais il est réalisable.": "É verdade que o projeto é ambicioso, mas é viável.",
+    "Il n'en reste pas moins que des efforts restent à faire.": "Ainda assim, há esforços a serem feitos."
+  },
+  "cohesion-textuelle": {
+    "Le musée du Louvre est immense. Ce monument attire des millions de visiteurs chaque année.": "O Museu do Louvre é imenso. Esse monumento atrai milhões de visitantes por ano.",
+    "Paul aime le tennis ; Marie, le basket.": "Paul gosta de tênis; Marie, de basquete.",
+    "Non seulement il est compétent, mais il est aussi très sympathique.": "Ele não é apenas competente, mas também muito simpático."
+  },
+  "registre-formel": {
+    "L'augmentation du chômage a entraîné une baisse de la consommation.": "O aumento do desemprego levou a uma queda do consumo.",
+    "Il convient de souligner l'importance de ce phénomène.": "Convém destacar a importância desse fenômeno.",
+    "Les résultats de cette étude seront présentés ci-après.": "Os resultados deste estudo serão apresentados a seguir.",
+    "Nous avons procédé à l'analyse des données recueillies.": "Procedemos à análise dos dados coletados."
+  },
+  "structure-argumentative": {
+    "Tout d'abord, il faut reconnaître que cette mesure présente des avantages.": "Antes de tudo, é preciso reconhecer que essa medida apresenta vantagens.",
+    "Certes, cette solution est coûteuse. Cependant, elle reste la plus efficace.": "É verdade que essa solução é cara. No entanto, continua sendo a mais eficaz.",
+    "En définitive, il apparaît que la réforme est nécessaire.": "Em conclusão, parece que a reforma é necessária."
+  },
+  "concession": {
+    "Bien qu'il soit tard, je vais continuer à travailler.": "Embora seja tarde, vou continuar trabalhando.",
+    "Même s'il fait froid, je prendrai mon vélo.": "Mesmo que faça frio, irei de bicicleta.",
+    "Il a beau avoir de l'expérience, il commet encore des erreurs.": "Por mais experiência que tenha, ele ainda comete erros.",
+    "Quand bien même tu aurais raison, je ne changerais pas d'avis.": "Mesmo que você tivesse razão, eu não mudaria de opinião."
+  },
+  "nuance": {
+    "Il se pourrait que nous ayons tort.": "Pode ser que estejamos errados.",
+    "Cette solution est, pour ainsi dire, idéale.": "Essa solução é, por assim dizer, ideal.",
+    "Le président aurait démissionné. (conditionnel journalistique)": "O presidente teria renunciado. (condicional jornalístico)",
+    "Il semblerait que la situation s'améliore.": "Parece que a situação está melhorando."
+  },
+  "temps-narratifs": {
+    "Il ouvrit la porte, traversa le couloir et disparut dans la nuit.": "Ele abriu a porta, atravessou o corredor e desapareceu na noite.",
+    "La lune éclairait faiblement le jardin.": "A lua iluminava fracamente o jardim.",
+    "Il sortit. Il avait attendu ce moment toute sa vie.": "Ele saiu. Tinha esperado esse momento a vida toda."
+  },
+  "description-litteraire": {
+    "Le soleil couchant embrasait les toits de cuivre et d'or.": "O sol poente incendiava os telhados com tons de cobre e ouro.",
+    "Un vent glacial sifflait entre les branches dénudées.": "Um vento gélido assobiava entre os galhos despidos.",
+    "L'air était lourd, chargé de l'odeur sucrée des jasmins.": "O ar estava pesado, carregado do aroma doce dos jasmins."
+  },
+  "langage-journalistique": {
+    "Le conseil des ministres a adopté hier la réforme.": "O Conselho de Ministros aprovou ontem a reforma.",
+    "Selon des sources proches du dossier, un accord aurait été trouvé.": "Segundo fontes próximas ao caso, um acordo teria sido encontrado.",
+    "Le suspect, arrêté mardi, a été placé en garde à vue.": "O suspeito, preso na terça-feira, foi colocado sob custódia policial."
+  },
+  "discours-rapporte": {
+    "Le porte-parole a indiqué que la situation était sous contrôle.": "O porta-voz informou que a situação estava sob controle.",
+    "L'opposition prétend que la réforme est insuffisante.": "A oposição alega que a reforma é insuficiente.",
+    "Le directeur a reconnu que des erreurs avaient été commises.": "O diretor reconheceu que erros tinham sido cometidos.",
+    "Des témoins affirment que le bruit était assourdissant.": "Testemunhas afirmam que o barulho era ensurdecedor."
+  },
+  "expressions-idiomatiques": {
+    "Il m'a posé un lapin hier soir.": "Ele furou o encontro comigo ontem à noite.",
+    "J'ai le cafard depuis son départ.": "Estou deprimido desde a partida dele.",
+    "Allez, donne ta langue au chat !": "Vamos, desista de adivinhar!",
+    "Elle est à cheval sur la ponctuation.": "Ela é muito rigorosa com a pontuação."
+  },
+  "conditionnel-passe-avance": {
+    "J'aurais voulu être un artiste.": "Eu teria gostado de ser um artista.",
+    "Si j'avais eu plus de temps, j'aurais visité le musée.": "Se tivesse tido mais tempo, teria visitado o museu.",
+    "Tu aurais pu me le dire plus tôt !": "Você poderia ter me contado isso mais cedo!",
+    "Le ministre aurait démissionné hier soir.": "O ministro teria renunciado ontem à noite."
+  },
+  "futur-anterieur": {
+    "Quand tu auras terminé ton assiette, tu pourras avoir du dessert.": "Quando você tiver terminado de comer, poderá comer a sobremesa.",
+    "Elle n'est pas encore là ; elle aura eu un empêchement.": "Ela ainda não chegou; deve ter tido um imprevisto.",
+    "Dès que nous serons arrivés, nous vous appellerons.": "Assim que tivermos chegado, ligaremos para vocês."
+  },
+  "pronoms-doubles": {
+    "Il me l'a offert pour mon anniversaire.": "Ele me deu isso de presente de aniversário.",
+    "Donne-la-moi immédiatement !": "Dê-a a mim imediatamente!",
+    "Elle lui en a parlé hier soir.": "Ela falou disso com ele/ela ontem à noite.",
+    "Ne le leur dis pas encore.": "Ainda não conte isso a eles/elas."
+  },
+  "ne-expletif": {
+    "Dépêchons-nous avant qu'il ne soit trop tard.": "Vamos nos apressar antes que seja tarde demais.",
+    "Il a réussi sans que personne ne l'aide.": "Ele conseguiu sem que ninguém o ajudasse.",
+    "Ce n'est guère étonnant vu les circonstances.": "Isso não é muito surpreendente, dadas as circunstâncias.",
+    "Elle n'a que vingt ans et déjà tant d'expérience.": "Ela tem apenas vinte anos e já tanta experiência."
+  },
+  "relatifs-composes": {
+    "C'est une question à laquelle je n'ai pas de réponse.": "É uma pergunta para a qual não tenho resposta.",
+    "Les documents sur lesquels nous travaillons sont confidentiels.": "Os documentos nos quais trabalhamos são confidenciais.",
+    "L'ami de mon frère, lequel est médecin, nous a conseillés.": "O amigo do meu irmão, o qual é médico, nos aconselhou.",
+    "Plusieurs raisons, parmi lesquelles le coût, expliquent ce choix.": "Várias razões, entre elas o custo, explicam essa escolha."
+  }
+}

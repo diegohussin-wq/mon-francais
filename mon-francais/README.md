@@ -1,6 +1,8 @@
-# Mon Français — primeira versão local-first (0.1.0)
+# Mon Français — PWA local-first (0.2.0)
 
-Adaptação PWA independente, concebida como módulo complementar do FreeLingo. Reutiliza os dados originais de francês (48 capítulos, gramática, vocabulário, frases e nivelamento) sob AGPL-3.0. A arquitetura original FreeLingo ainda não foi fundida com este módulo; os recursos de professor virtual, produção oral avaliada por IA e geração de conteúdo continuam planejados.
+[Guia de atualização 0.2](UPGRADE-0.2.md)
+
+Adaptação PWA independente, concebida como módulo complementar do FreeLingo. Reutiliza os dados originais de francês (48 capítulos, gramática, vocabulário, frases e nivelamento) sob AGPL-3.0. A arquitetura original FreeLingo não está fundida com este módulo. A versão 0.2 amplia os níveis A1–B2 sem depender de IA; mantém C1/C2 como na versão anterior. A produção livre é autoavaliada; o professor virtual é opcional e externo ao aplicativo.
 
 ## Rodar localmente (Node 24 ou posterior e Python 3)
 ```sh
@@ -12,10 +14,10 @@ Abra http://localhost:3000. Não precisa instalar bibliotecas, banco externo nem
 ## Sincronização privada
 Configure a variável de ambiente `SYNC_TOKEN` (chave aleatória, com pelo menos 24 caracteres) e `DATA_DIR` apontando para armazenamento persistente. Exemplo para Linux/macOS: `SYNC_TOKEN=$(openssl rand -hex 32) npm start`. Guarde a chave em local seguro e insira a mesma chave na tela Configurações de cada dispositivo. Não inclua a chave no GitHub nem compartilhe o link do servidor como se fosse credencial. O conteúdo estático não é privado, mas os dados de aprendizagem exigem a chave. Hospede atrás de HTTPS. O armazenamento no navegador sobrevive a recarregamentos, salvo exclusão de dados do site; faça backups.
 
-A sincronização utiliza eventos imutáveis com IDs únicos, união e deduplicação no servidor SQLite. Nenhuma conta externa é necessária. Eventos de revisão simultâneos são preservados; a última revisão cronológica de um capítulo determina o estado exibido. Use relógios sincronizados nos dispositivos.
+A sincronização utiliza eventos imutáveis com IDs únicos, união e deduplicação no servidor SQLite ou D1. O cliente IndexedDB usa envio incremental, confirmações e cursores paginados; o endpoint antigo permanece compatível. Nenhuma conta externa é necessária. Eventos de revisão simultâneos são preservados; a última revisão cronológica de um capítulo determina o estado exibido. Use relógios sincronizados nos dispositivos.
 
 ## Áudio
-O modo local pode usar voz francesa do dispositivo, quando disponível. Para arquivos MP3 pré-gerados, instale espeak-ng e ffmpeg e rode `python3 scripts/build_audio.py`. É voz sintética, não gravação humana. O Dockerfile automatiza a geração durante o build (pode demorar). Na tela Configurações, escolha o nível e baixe seus áudios para uso offline. Sem os MP3 ou uma voz francesa local, o áudio não estará disponível. Os arquivos MP3 ainda não foram gerados neste ambiente.
+O modo local pode usar voz francesa do dispositivo, quando disponível. Para arquivos MP3 pré-gerados, instale espeak-ng e ffmpeg e rode `python3 scripts/build_audio.py`. É voz sintética, não gravação humana. O Dockerfile automatiza a geração durante o build (pode demorar). Na tela Configurações, escolha o nível e baixe seus áudios para uso offline. Sem os MP3 ou uma voz francesa local, o áudio não estará disponível. A publicação automatizada gera e verifica os MP3s; no ambiente local sem essas ferramentas, use a voz disponível no dispositivo.
 
 ## Hospedagem — Cloudflare Workers + D1 (preferencial para uso individual)
 
@@ -28,7 +30,7 @@ No painel Cloudflare:
 4. No Worker publicado, abra Settings > Variables and Secrets. Adicione uma variável do tipo Secret chamada `SYNC_TOKEN` com uma chave aleatória própria de pelo menos 24 caracteres. Nunca inclua essa chave no GitHub. Configure a mesma chave na tela Configurações do aplicativo em cada aparelho.
 5. Abra o endereço HTTPS `.workers.dev` que aparecer no painel. Verifique `/api/health`: `ok` e `syncConfigured` devem ser verdadeiros. Faça uma revisão em um aparelho, sincronize, abra o aplicativo no outro, confirme o progresso e instale a PWA.
 
-O build tenta produzir MP3s quando espeak-ng e ffmpeg estão disponíveis ou quando o ambiente permite instalá-los. Se o ambiente não der suporte à instalação, ele registra um aviso e o aplicativo oferece o recurso de voz do dispositivo. Nesse caso, áudio offline pré-gerado ainda precisa de um build em máquina com essas dependências. Não foi executado um deploy real neste ambiente; o teste do adaptador D1 usa SQLite local com uma interface equivalente, não um banco Cloudflare remoto.
+O build tenta produzir MP3s quando espeak-ng e ffmpeg estão disponíveis ou quando o ambiente permite instalá-los. Se o ambiente não der suporte à instalação, ele registra um aviso e o aplicativo oferece o recurso de voz do dispositivo. Nesse caso, áudio offline pré-gerado ainda precisa de um build em máquina com essas dependências. Os testes unitários do adaptador D1 utilizam SQLite local com uma interface equivalente. O workflow verifica separadamente o serviço Cloudflare em produção.
 
 Também é possível executar `npm run build:cloudflare` e `npm run deploy:cloudflare` na pasta do módulo em uma máquina Linux com Python 3, Node e Wrangler autenticado na sua conta Cloudflare.
 
@@ -38,9 +40,9 @@ O Dockerfile cria um serviço HTTP na porta 3000 (ou PORT). Use um provedor com 
 
 ## Conteúdo/sistema de estudo
 - Curso A1–C2: navegação livre, capítulos, pré-teste e prática com questões montadas deterministicamente a partir dos conteúdos estáticos.
-- Diagnósticos por nível com questões do banco original. Revisões de capítulo: regras, erros comuns, vocabulário e itens auditivos. 80% indica desempenho na revisão, não certificação CEFR.
-- Biblioteca com textos e definições originais em francês e menus PT-BR. A tradução integral em português, treino de produção escrita e fala autônoma, jogos especializados e aulas com explicações extensivas são etapas futuras.
-- Cartões de vocabulário e algoritmo SM-2 aproximado; lista de erros; exportação/importação de backup.
+- Diagnósticos por nível com questões do banco original e de microaulas. Revisões por capítulo e desempenho por habilidade. 80% indica desempenho na revisão, não certificação CEFR.
+- 192 microaulas bilíngues A1–B2 com explicações, leitura, diálogos, vocabulário, gramática, escrita guiada, fala e autoavaliação. A biblioteca original mantém explicações predominantemente em francês, com 346 exemplos traduzidos nos níveis A1–B2. C1/C2 não foram ampliados.
+- Cartões de vocabulário e algoritmo SM-2 aproximado, cartões automáticos de erros, retomada de sessão, lista de erros e exportação/importação de backup.
 - Conversação opcional com ChatGPT: roteiro local personalizado por nível, capítulo, objetivos, gramática, vocabulário, resultados e (se autorizado) até quatro erros recentes. Copie e abra o ChatGPT, envie o roteiro e toque no modo de voz. O link com preenchimento de prompt é experimental e pode não funcionar em todos os dispositivos. Não usa API, não exige chave da OpenAI e não importa as respostas automaticamente. O modo de voz exige internet e respeita os limites da assinatura.
 - Sem chamada externa de IA pelo aplicativo. Integração com Ollama/Qwen pode ser adicionada via backend em etapa futura. Nunca exponha a API do Ollama diretamente à internet.
 - Cache da PWA para o curso, incluindo o catálogo completo, após primeira abertura e instalação do service worker. O pacote de áudio deve ser baixado separadamente por nível.

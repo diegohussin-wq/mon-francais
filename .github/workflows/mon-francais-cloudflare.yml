@@ -65,6 +65,7 @@ jobs:
         run: |
           python3 scripts/build_content.py
           python3 scripts/build_audio.py
+          sed -i "s/mf-core-v5/mf-core-${GITHUB_SHA:0:12}/" public/sw.js
           python3 - <<'PY'
           import json, pathlib
           p=pathlib.Path('public')
@@ -106,16 +107,17 @@ jobs:
             echo "::error::Endereço workers.dev não encontrado; confira o log de publicação."
             exit 1
           fi
-          for attempt in 1 2 3 4 5; do
+          for attempt in $(seq 1 12); do
             if curl -fsS "$URL/api/health" | jq -e '.ok == true and .syncConfigured == true' >/dev/null && node scripts/check_sync.mjs "$URL"; then
               curl -fsS "$URL/catalog.json" | jq -e '.units | length == 48' >/dev/null
+              curl -fsS "$URL/catalog.json" | jq -e '.lessons | length >= 192' >/dev/null
               curl -fsS "$URL/audio-index.json" | jq -e 'length > 0' >/dev/null
               code=$(curl -sS -o /dev/null -w '%{http_code}' "$URL/api/sync")
               test "$code" = 401
               printf '### Mon Français publicado\n\n[Abrir aplicativo](%s)\n\nCurso, áudios e autenticação verificados.\n' "$URL" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
-            sleep 5
+            sleep 10
           done
           echo "::error::A aplicação foi enviada, mas a sincronização ainda não respondeu corretamente."
           exit 1

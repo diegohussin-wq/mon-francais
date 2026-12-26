@@ -1,6 +1,6 @@
 // Generate a tutoring brief locally; no API calls or credentials.
 const LEVELS=['A1','A2','B1','B2','C1','C2'];
-const SKILLS={grammar:'gramática',vocabulary:'vocabulário',listening:'compreensão oral',reading:'leitura',writing:'escrita'};
+const SKILLS={grammar:'gramática',vocabulary:'vocabulário',listening:'compreensão oral',reading:'leitura',writing:'escrita',speaking:'expressão oral'};
 const clean=(value,max=180)=>String(value??'').replace(/[\r\n\t]+/g,' ').trim().slice(0,max);
 export function suggestedUnit(data,events){
  const units=data.units;
@@ -25,11 +25,13 @@ export function conversationContext(data,events,{level,unitId,includeErrors=fals
  return {level:chosen,unit,grammar:relevantGrammar.map(g=>clean(g.title)).slice(0,unit?12:8),topics:vocabulary.map(v=>clean(v.topic)).slice(0,unit?8:6),objectives:unit?.competency_checklist.map(c=>clean(c,240)).slice(0,5)||[],results:chapterResults.map(r=>({title:clean(r.unit.title),score:Math.round(r.result.score*100)})),errors:includeErrors?errors.slice(0,4).map(e=>({skill:SKILLS[e.value.skill]||'revisão',question:clean(e.value.question,150),answer:clean(e.value.chosen,80),solution:clean(e.value.solution,80)})):[],errorCount:errors.length};
 }
 export function buildConversationPrompt(ctx,mode='conversation'){
- const formats={conversation:'Faça uma conversa natural, usando perguntas abertas e situações reais.',roleplay:'Simule uma situação cotidiana (viagem, café, trabalho ou outra adequada ao capítulo); assuma um papel e peça que eu responda.',exercises:'Proponha exercícios orais de completar frases, transformar tempos verbais e responder perguntas, um por vez.'};
+ const formats={conversation:'Faça uma conversa natural, usando perguntas abertas e situações reais.',roleplay:'Simule uma situação cotidiana (viagem, café, trabalho ou outra adequada ao capítulo); assuma um papel e peça que eu responda.',exercises:'Proponha exercícios orais de completar frases, transformar tempos verbais e responder perguntas, um por vez. Ao final, sugira uma tarefa escrita breve e critérios de autoavaliação.'};
  const details=[
  'Você é meu tutor de francês no Mon Français. Sou falante de português do Brasil.',
  'Nível-alvo CEFR: '+ctx.level+' (nível de prática escolhido, não certificado).',
  ctx.unit?'Capítulo atual: '+clean(ctx.unit.title)+' ('+ctx.unit.unit_number+').':'Revisão geral deste nível.',
+ ctx.lesson?'Microaula: '+clean(ctx.lesson)+' — objetivo: '+clean(ctx.lessonObjective,350):'',
+ ctx.lessonExamples?.length?'Modelos estudados: '+ctx.lessonExamples.map(x=>clean(x,200)).join('; '):'',
  ctx.grammar.length?'Gramática: '+ctx.grammar.join('; '):'',
  ctx.topics.length?'Vocabulário: '+ctx.topics.join('; '):'',
  ctx.objectives.length?'Objetivos: '+ctx.objectives.join('; '):'',
