@@ -65,7 +65,7 @@ jobs:
         run: |
           python3 scripts/build_content.py
           python3 scripts/build_audio.py
-          sed -i "s/mf-core-v5/mf-core-${GITHUB_SHA:0:12}/" public/sw.js
+          sed -i "s/mf-core-v6/mf-core-${GITHUB_SHA:0:12}/" public/sw.js
           python3 - <<'PY'
           import json, pathlib
           p=pathlib.Path('public')
@@ -97,6 +97,19 @@ jobs:
         run: |
           set -eo pipefail
           node --input-type=module -e 'import {normalizeSyncKey,validSyncKey} from "./public/sync-auth.js"; const key=normalizeSyncKey(process.env.MF_SYNC_TOKEN); if(!validSyncKey(key)){console.error("A chave normalizada deve ter 24 a 512 caracteres, sem caracteres de controle.");process.exit(1)} process.stdout.write(key)' | npx --yes wrangler@4.45.0 secret put SYNC_TOKEN --name mon-francais
+      - name: Configurar Gemini opcional (sem faturamento)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -eo pipefail
+          if [ -n "$GEMINI_API_KEY" ]; then
+            printf %s "$GEMINI_API_KEY" | npx --yes wrangler@4.45.0 secret put GEMINI_API_KEY --name mon-francais
+          else
+            echo 'Gemini será ativado após cadastrar o segredo GEMINI_API_KEY.'
+          fi
       - name: Verificar site publicado
         env:
           MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
@@ -122,3 +135,16 @@ jobs:
           echo "::error::A aplicação foi enviada, mas a sincronização ainda não respondeu corretamente."
           exit 1
 
+
+      - name: Testar Gemini quando configurado
+        env:
+          MF_SYNC_TOKEN: ${{ secrets.MF_SYNC_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -eo pipefail
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo 'Teste real pendente: GEMINI_API_KEY ainda não configurado.'
+            exit 0
+          fi
+          URL=$(grep -Eo 'https://mon-francais\.[a-z0-9-]+\.workers\.dev' "$RUNNER_TEMP/mon-francais-deploy.log" | head -n 1)
+          node scripts/check_gemini.mjs "$URL"

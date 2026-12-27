@@ -1,4 +1,4 @@
-const CACHE='mf-core-v5',AUDIO='mf-audio-v1', CORE=['/','/app.js','/engine.js','/conversation.js','/sync-auth.js','/storage.js','/progress.js','/lessons.js','/style.css','/manifest.webmanifest','/catalog.json','/icon-192.png','/icon-512.png','/audio-index.json','/audio-sizes.json'];
+const CACHE='mf-core-v6',AUDIO='mf-audio-v1', CORE=['/','/app.js','/engine.js','/conversation.js','/sync-auth.js','/storage.js','/progress.js','/lessons.js','/gemini.js','/style.css','/manifest.webmanifest','/catalog.json','/icon-192.png','/icon-512.png','/audio-index.json','/audio-sizes.json'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(url=>new Request(url,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('mf-core-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 async function ranged(response,range){

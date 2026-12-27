@@ -1,3 +1,4 @@
+import {VOICES,GEMINI_CACHE,voicePreference,neuralVoice,cachePath,geminiCached,geminiAudio,geminiAsk} from './gemini.js';
 import {shuffle,hash,mergeEvents,chapterStatus,chapterQuestions,quickQuestions,cardSchedule,shuffleQuizQuestions} from './engine.js';
 import {suggestedUnit,conversationContext,buildConversationPrompt,CHATGPT_URL,chatGPTPromptUrl} from './conversation.js';
 import {normalizeSyncKey,validSyncKey,syncAuthorization} from './sync-auth.js';
@@ -10,7 +11,7 @@ const fmt=v=>esc(v).replace(/\*\*(.*?)\*\*/g,'<b>$1</b>');
 const store=new ProgressStore();
 const prefs=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
 const setPref=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
-let events=[],writeQueue=Promise.resolve(),writeError=false,syncTimer=null,lastSync=0,audioPlayer=null,audioGeneration=0,cardReverse=false,forceCards=false,startingQuiz=false;
+let events=[],writeQueue=Promise.resolve(),writeError=false,syncTimer=null,lastSync=0,audioPlayer=null,audioGeneration=0,audioBlobUrl=null,cardReverse=false,forceCards=false,startingQuiz=false;
 const seed=()=>crypto.getRandomValues(new Uint32Array(1))[0];
 const skillNames={grammar:'Gramática',vocabulary:'Vocabulário',reading:'Leitura',listening:'Escuta',writing:'Escrita',speaking:'Fala'};
 function persistQuiz(){try{if(quiz&&quiz.i<quiz.qs.length)localStorage.setItem('mf-quiz-v2',JSON.stringify(quiz));else{localStorage.removeItem('mf-quiz-v2');localStorage.removeItem('mf-quiz-draft-v2')}}catch{}}
@@ -86,7 +87,7 @@ function lesson(id){
  '<h2>Leitura</h2><div class="card"><h3>'+esc(l.reading.title)+'</h3><p class="detail" lang="fr">'+esc(l.reading.text)+'</p>'+audio(l.reading.audio,'Ouvir texto')+'<details><summary>Ver tradução</summary><p class="detail">'+esc(l.reading.translation)+'</p></details></div>'+
  '<h2>Diálogo</h2><div class="card">'+audio(l.dialogue.audio,'Ouvir diálogo completo')+'<details><summary>Ver transcrição e tradução</summary>'+l.dialogue.lines.map((line,i)=>'<div class="dialogue-line"><b>'+esc(line.speaker)+'</b><p lang="fr">'+esc(line.fr)+'</p><p>'+esc(line.pt)+'</p>'+audio(line.audio,'Ouvir fala '+(i+1))+'</div>').join('')+'</details></div>'+
  '<h2>Prática</h2><div class="card"><p>'+lessonQuestions(l).length+' exercícios: lacunas, tradução, leitura, escuta, ditado e organização de frases. '+(status?'Última nota: '+percent(status.score)+'%':'')+'</p>'+btn('lesson-quiz','Começar exercícios',id)+'</div>'+
- '<h2>Produção ativa</h2><div class="list">'+task(l.writing,'writing','Escrita')+task(l.speaking,'speaking','Expressão oral')+'</div><div class="row lesson-footer">'+btn('conversation-lesson','Treinar esta aula no ChatGPT',id,'secondary')+(ls[n+1]?btn('open-lesson','Próxima aula',ls[n+1].id):btn('open-unit','Voltar ao capítulo',u.id))+'</div>';
+ '<h2>Produção ativa</h2><div class="list">'+task(l.writing,'writing','Escrita')+task(l.speaking,'speaking','Expressão oral')+'</div><div class="row lesson-footer">'+btn('prepare-lesson-audio','Preparar áudios desta aula',id,'secondary')+btn('conversation-lesson','Treinar esta aula no ChatGPT',id,'secondary')+(ls[n+1]?btn('open-lesson','Próxima aula',ls[n+1].id):btn('open-unit','Voltar ao capítulo',u.id))+'</div>';
  $('#practice-writing')?.addEventListener('input',e=>setPref('mf-writing-draft:'+id,e.target.value.slice(0,4000)));
 }
 function grammar(slug){let g=data.grammar.find(x=>x.slug===slug);if(!g)return navigate('library');app.innerHTML=btn('route','← Biblioteca','library','secondary back')+title(g.title,g.level+' · '+g.category)+'<article class="card detail" lang="fr">'+fmt(g.explanation)+'</article><h2>Regras</h2><div class="card"><ul>'+g.rules.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul></div><h2>Exemplos</h2><div class="list">'+g.examples.map(e=>'<div class="card"><div class="word" lang="fr">'+esc(e.text)+'</div>'+(e.translation?'<p>'+esc(e.translation)+'</p>':'')+audio(e.audio)+'</div>').join('')+'</div><h2>Erros comuns</h2><div class="list">'+g.common_mistakes.map(m=>'<div class="card"><div class="error">✕ '+esc(m.wrong)+'</div><div>✓ '+esc(m.correct)+'</div><p>'+esc(m.note)+'</p></div>').join('')+'</div>'}
@@ -95,6 +96,9 @@ function vocab(id){let v=data.vocabulary.find(x=>x.id===id);if(!v)return navigat
 function library(){let q=search.toLowerCase(),items=(lib==='grammar'?data.grammar:lib==='vocab'?data.vocabulary:data.phrasebook).filter(x=>x.level===level&&JSON.stringify(x).toLowerCase().includes(q));app.innerHTML=title('Biblioteca','Material estático do FreeLingo. Referência original em francês; as microaulas ampliadas têm explicações e traduções em português.')+tabs()+'<h2>Conteúdo</h2><div class="row">'+[['grammar','Gramática'],['vocab','Vocabulário'],['phrases','Frases']].map(([k,n])=>btn('lib',n,k,'pill '+(lib===k?'active':''))).join('')+'</div><label for="search">Pesquisar</label><input id="search" class="input" value="'+esc(search)+'" placeholder="Ex.: futur, conditionnel, passé composé"><h2>'+items.length+' resultados</h2><div class="list">'+items.map(x=>lib==='phrases'?'<details class="card"><summary>'+esc(x.situation)+' · '+x.phrases.length+' frases</summary>'+x.phrases.map(phraseHtml).join('')+'</details>':'<div class="card row spread"><div><h3 lang="fr">'+esc(x.title||x.topic)+'</h3><p>'+esc(x.summary||x.words.length+' palavras')+'</p></div>'+btn(lib, 'Abrir',x.slug||x.id,'secondary')+'</div>').join('')+'</div>';$('#search').addEventListener('input',e=>{let pos=e.target.selectionStart;search=e.target.value;library();$('#search').focus();$('#search').setSelectionRange(pos,pos)})}
 async function audioAvailable(key){
  if(!key)return true;
+ const voice=voicePreference();
+ if(neuralVoice(voice))return (navigator.onLine&&validSyncKey(token))||await geminiCached(key,voice);
+ if(voice==='device')return hasLocalVoice();
  if(hasLocalVoice())return true;
  if(!audioIndex.has(key))return false;
  if(navigator.onLine)return true;
@@ -123,7 +127,7 @@ function renderQuiz(){
  }else controls='<label for="quiz-response">Sua resposta</label><textarea id="quiz-response" lang="fr" class="input" rows="3" maxlength="1200" '+(answered?'readonly':'')+' autocapitalize="off" spellcheck="false">'+esc(answered?chosen:quizDraft())+'</textarea>'+(answered?'':btn('submit-text','Conferir resposta'));
  app.innerHTML=title(heading,'Questão '+(i+1)+' de '+qs.length)+'<div class="bar"><span style="width:'+percent(i/qs.length)+'%"></span></div><div class="card"><span class="tag">'+esc(skillNames[q.skill]||'Revisão')+'</span><h2>'+esc(q.question)+'</h2>'+
  (q.passage?'<div class="reading-passage detail" lang="fr">'+esc(q.passage)+'</div>':'')+(q.audio?'<div class="row">'+audio(q.audio,'Ouvir questão')+(!answered?btn('skip-audio','Áudio indisponível — pular',q.id,'secondary small'):'')+'</div>':'')+
- controls+(answered?'<div class="feedback" role="status"><b>'+(correct?'Correto!':'Resposta-modelo: '+esc(q.correct))+'</b><p>'+esc(q.detail||'')+'</p>'+(q.transcript?'<details><summary>Transcrição</summary><p class="detail" lang="fr">'+esc(q.transcript)+'</p></details>':'')+btn('next',i===qs.length-1?'Ver resultado':'Próxima questão')+'</div>':'')+'</div>'+btn('route','Pausar e voltar à revisão','review','secondary back');
+ controls+(answered?'<div class="feedback" role="status"><b>'+(correct?'Correto!':'Resposta-modelo: '+esc(q.correct))+'</b><p>'+esc(q.detail||'')+'</p>'+(q.transcript?'<details><summary>Transcrição</summary><p class="detail" lang="fr">'+esc(q.transcript)+'</p></details>':'')+btn('next',i===qs.length-1?'Ver resultado':'Próxima questão')+'</div>':'')+btn('gemini-question','✦ Tirar dúvida com Gemini','','secondary')+'</div>'+btn('route','Pausar e voltar à revisão','review','secondary back');
  if(!answered)$('#quiz-response')?.addEventListener('input',e=>setPref('mf-quiz-draft-v2',JSON.stringify({session:quiz.session,question:q.id,text:e.target.value.slice(0,1200)})));
 }
 function answer(value){
@@ -169,6 +173,7 @@ function cards(){
  (c?'<article class="card"><div class="word" '+(cardReverse?'':'lang="fr"')+'>'+esc(cardReverse?c.definition:c.word)+'</div>'+(!cardReverse?audio(c.audio,'Ouvir cartão'):'')+
  (cardFace?'<p>'+esc(cardReverse?c.word:c.definition)+'</p><p>'+esc(c.example||'')+'</p><div class="row">'+[0,3,4,5].map((v,i)=>btn('rate',['Errei','Difícil','Bom','Fácil'][i],v,'secondary')).join('')+'</div>':btn('flip','Mostrar resposta'))+'</article>':'<div class="empty">Nenhum cartão pendente. Erros voltam em dois minutos; continue estudando ou revise os esquecidos agora.</div>')+
  '<div class="row lesson-footer">'+btn('force-cards','Rever esquecidos agora','','secondary')+btn('go-vocab','Abrir vocabulário','','secondary')+'</div>';
+ addGeminiButtons('cards');
 }
 function conversation(id){
  let currentLesson=getLesson(id||conversationLesson),provided=getUnit(currentLesson?.unitId||id),initial=suggestedUnit(data,events);
@@ -192,7 +197,8 @@ function copyConversation(open=false){
  if(open)window.open(CHATGPT_URL,'_blank','noopener,noreferrer');
  Promise.resolve(copying).then(()=>{status.textContent='Roteiro copiado. Cole-o no chat e ative o modo de voz.'}).catch(()=>{field.focus();field.select();status.textContent='Não foi possível copiar automaticamente. Selecione e copie o roteiro; depois abra o ChatGPT.'});
 }
-function settings(){app.innerHTML=title('Configurações','Seu progresso fica neste dispositivo e pode sincronizar com o servidor. Versão 0.2.0.')+'<div class="card"><h3>Sincronização privada</h3><p>Cole a mesma chave cadastrada no GitHub. Ela deve ter de 24 a 512 caracteres. Sem chave, seu progresso fica neste dispositivo.</p><label for="token">Chave de sincronização</label><input type="password" id="token" class="input" value="'+esc(token)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="row">'+btn('show-token','Mostrar chave','','secondary')+btn('save-token','Salvar e sincronizar')+btn('clear-token','Desconectar','','secondary')+'</div><p id="syncMsg" role="status">'+esc(syncStatus)+'</p></div><h2>Modo offline</h2><div class="card"><h3>Conteúdo de estudo</h3><p>O curso é armazenado no dispositivo após a primeira visita. Instale o aplicativo pelo menu do navegador. O áudio depende do pacote gerado no servidor ou de uma voz francesa local disponível.</p>'+tabs()+'<label for="audio-speed">Velocidade de reprodução</label><select id="audio-speed" class="input"><option value="0.75">Lenta · 0,75×</option><option value="1">Normal · 1×</option><option value="1.15">Rápida · 1,15×</option></select><div class="row">'+btn('download-audio','Baixar áudio de '+level,level)+btn('remove-audio','Remover áudio de '+level,level,'secondary')+btn('audio-stop','Parar áudio','','secondary')+'</div><p id="offlineMsg" role="status">Verificando áudios...</p></div><h2>Backup</h2><div class="card">'+btn('export','Exportar progresso')+'<label for="import">Importar backup JSON</label><input type="file" id="import" accept=".json,application/json"></div><h2>IA opcional</h2><div class="card"><p>O treino com ChatGPT abre um chat externo usando sua assinatura, sem API. O curso e as revisões continuam independentes de IA. Uma integração com IA local poderá ser adicionada futuramente.</p></div>';
+function settings(){app.innerHTML=title('Configurações','Seu progresso fica neste dispositivo e pode sincronizar com o servidor. Versão 0.3.0.')+'<div class="card"><h3>Sincronização privada</h3><p>Cole a mesma chave cadastrada no GitHub. Ela deve ter de 24 a 512 caracteres. Sem chave, seu progresso fica neste dispositivo.</p><label for="token">Chave de sincronização</label><input type="password" id="token" class="input" value="'+esc(token)+'" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"><div class="row">'+btn('show-token','Mostrar chave','','secondary')+btn('save-token','Salvar e sincronizar')+btn('clear-token','Desconectar','','secondary')+'</div><p id="syncMsg" role="status">'+esc(syncStatus)+'</p></div><h2>Modo offline</h2><div class="card"><h3>Conteúdo de estudo</h3><p>O curso é armazenado no dispositivo após a primeira visita. Instale o aplicativo pelo menu do navegador. Use vozes neurais Gemini. Cada áudio gerado é salvo neste aparelho para escuta offline. A primeira geração exige internet e está sujeita à franquia gratuita.</p>'+tabs()+'<label for="gemini-voice">Voz francesa</label><select id="gemini-voice" class="input">'+VOICES.map(([v,label])=>'<option value="'+v+'">'+v+' — '+label+'</option>').join('')+'<option value="device">Voz local do aparelho</option><option value="legacy">Voz antiga (eSpeak)</option></select><div class="row">'+btn('voice-preview','Ouvir amostra','','secondary')+'</div><p id="voice-status" role="status"></p><label for="audio-speed">Velocidade de reprodução</label><select id="audio-speed" class="input"><option value="0.75">Lenta · 0,75×</option><option value="1">Normal · 1×</option><option value="1.15">Rápida · 1,15×</option></select><div class="row">'+btn('download-audio','Baixar áudio de '+level,level)+btn('remove-audio','Remover áudio de '+level,level,'secondary')+btn('audio-stop','Parar áudio','','secondary')+'</div><p id="offlineMsg" role="status">Verificando áudios...</p></div><h2>Backup</h2><div class="card">'+btn('export','Exportar progresso')+'<label for="import">Importar backup JSON</label><input type="file" id="import" accept=".json,application/json"></div><h2>IA opcional</h2><div class="card"><p>O treino com ChatGPT abre um chat externo usando sua assinatura, sem API. O curso e as revisões continuam independentes de IA. O professor Gemini é opcional e acessível somente com a chave privada de sincronização. Limite de 20 dúvidas e 40 gerações de voz por dia, sujeito à franquia do Google. Sem chamadas automáticas ou faturamento habilitado pelo aplicativo.</p></div>';
+ $('#gemini-voice').value=voicePreference();$('#gemini-voice').addEventListener('change',e=>{stopAudio();setPref('mf-gemini-voice',e.target.value);audioStatus(level)});
  $('#audio-speed').value=prefs('mf-audio-speed','1');$('#audio-speed').addEventListener('change',e=>setPref('mf-audio-speed',e.target.value));audioStatus(level);
  $('#import').addEventListener('change',async e=>{try{const b=JSON.parse(await e.target.files[0].text());if(!Array.isArray(b.events))throw Error();const valid=sanitizeEvents(b.events);if(b.events.length&& !valid.length)throw Error();await save(valid);scheduleSync();alert('Importados '+valid.length+' eventos válidos. '+(b.events.length-valid.length)+' inválidos ignorados.');render()}catch{alert('Backup inválido.')}})
 }
@@ -290,34 +296,93 @@ async function startRecording(){
  }
 }
 function hasLocalVoice(){return 'speechSynthesis' in window&&speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith('fr')&&v.localService)}
-function stopAudio(){audioGeneration++;audioPlayer?.pause();audioPlayer=null;if('speechSynthesis' in window)speechSynthesis.cancel()}
+function stopAudio(){audioGeneration++;audioPlayer?.pause();audioPlayer=null;if(audioBlobUrl){URL.revokeObjectURL(audioBlobUrl);audioBlobUrl=null}if('speechSynthesis' in window)speechSynthesis.cancel()}
+async function speakNeural(key,text,lines,voice,generation){
+ const blob=await geminiAudio({key,text,lines,voice,token});if(generation!==audioGeneration)return;
+ audioBlobUrl=URL.createObjectURL(blob);audioPlayer=new Audio(audioBlobUrl);audioPlayer.playbackRate=Number(prefs('mf-audio-speed','1'))||1;await audioPlayer.play();
+}
+async function playGeminiPreview(b){
+ const voice=voicePreference(),text="Bonjour ! Je m'appelle Camille. Si j'avais plus de temps, je voyagerais en France. Et vous, qu'est-ce que vous aimeriez faire ?";
+ if(!neuralVoice(voice)){if(voice==='device'){const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('fr')&&v.localService);if(v){stopAudio();const u=new SpeechSynthesisUtterance(text);u.voice=v;speechSynthesis.speak(u);return}}alert('Selecione uma voz Gemini para testar a amostra.');return}
+ stopAudio();const generation=audioGeneration,st=$('#voice-status');b.disabled=true;st.textContent='Preparando amostra…';
+ try{await speakNeural('preview-v1',text,undefined,voice,generation);st.textContent='Amostra da voz '+voice+'.'}catch(e){st.textContent=e.message}finally{b.disabled=false}
+}
 async function playAudio(key){
- const text=data.audio[key];if(!text)return;stopAudio();const generation=audioGeneration,speed=Number(prefs('mf-audio-speed','1'))||1;
- if(audioIndex.has(key)){let a=new Audio('/audio/'+key+'.mp3');audioPlayer=a;a.playbackRate=speed;try{await a.play();return}catch{if(generation!==audioGeneration)return}}
+ const text=data.audio[key];if(!text)return;stopAudio();const generation=audioGeneration,speed=Number(prefs('mf-audio-speed','1'))||1,voice=voicePreference();
+ if(neuralVoice(voice)){
+  try{await speakNeural(key,text,data.audioSegments?.[key],voice,generation)}catch(e){if(generation===audioGeneration)alert(e.message+' Se necessário, escolha outra voz nas configurações ou pule a questão.')}return;
+ }
+ if(voice==='legacy'&&audioIndex.has(key)){let a=new Audio('/audio/'+key+'.mp3');audioPlayer=a;a.playbackRate=speed;try{await a.play();return}catch{if(generation!==audioGeneration)return}}
  if(generation!==audioGeneration)return;
  if('speechSynthesis' in window){const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith('fr')&&v.localService);if(v){let u=new SpeechSynthesisUtterance(text);u.voice=v;u.lang='fr-FR';u.rate=.9*speed;speechSynthesis.speak(u);return}}
- alert('Áudio indisponível. Baixe o áudio deste nível ou pule a questão sem penalidade.')
+ alert('Áudio indisponível. Escolha uma voz Gemini ou instale uma voz francesa local.')
 }
 function audioKeys(l){
  const ids=new Set();data.vocabulary.filter(v=>v.level===l).forEach(v=>v.words.forEach(w=>{ids.add(w.audio);ids.add(w.exampleAudio)}));data.phrasebook.filter(v=>v.level===l).forEach(v=>v.phrases.forEach(w=>ids.add(w.audio)));data.grammar.filter(v=>v.level===l).forEach(v=>v.examples.forEach(w=>ids.add(w.audio)));
  (data.lessons||[]).filter(x=>x.unitId.startsWith(l.toLowerCase()+'-')).forEach(x=>{x.examples.forEach(e=>ids.add(e.audio));ids.add(x.dialogue.audio);ids.add(x.reading.audio);x.dialogue.lines.forEach(e=>ids.add(e.audio))});
- return [...ids].filter(k=>k&&audioIndex.has(k))
+ return [...ids].filter(k=>k&&data.audio[k])
 }
-async function audioStatus(l){const msg=$('#offlineMsg');if(!msg)return;try{const c=await caches.open('mf-audio-v1'),keys=audioKeys(l),cached=new Set((await c.keys()).map(r=>new URL(r.url).pathname));let n=keys.filter(k=>cached.has('/audio/'+k+'.mp3')).length;const bytes=keys.filter(k=>cached.has('/audio/'+k+'.mp3')).reduce((a,k)=>a+(audioSizes[k]||0),0);msg.textContent=n+' de '+keys.length+' áudios armazenados neste nível.'+(bytes?' · '+(bytes/1048576).toFixed(1)+' MB.':'');if(n===keys.length&&n)msg.textContent+=' Pronto para escuta offline.'}catch{msg.textContent='Armazenamento de áudio indisponível.'}}
+async function audioStatus(l){const msg=$('#offlineMsg');if(!msg)return;const voice=voicePreference();if(neuralVoice(voice)){try{const c=await caches.open(GEMINI_CACHE),keys=audioKeys(l),cached=new Set((await c.keys()).map(r=>new URL(r.url).pathname));let n=keys.filter(k=>cached.has(cachePath(k,voice))).length;msg.textContent=n+' de '+keys.length+' áudios '+voice+' salvos. Gere mais enquanto estiver online.'}catch{msg.textContent='Cache indisponível.'}return}try{const c=await caches.open('mf-audio-v1'),keys=audioKeys(l),cached=new Set((await c.keys()).map(r=>new URL(r.url).pathname));let n=keys.filter(k=>cached.has('/audio/'+k+'.mp3')).length;const bytes=keys.filter(k=>cached.has('/audio/'+k+'.mp3')).reduce((a,k)=>a+(audioSizes[k]||0),0);msg.textContent=n+' de '+keys.length+' áudios armazenados neste nível.'+(bytes?' · '+(bytes/1048576).toFixed(1)+' MB.':'');if(n===keys.length&&n)msg.textContent+=' Pronto para escuta offline.'}catch{msg.textContent='Armazenamento de áudio indisponível.'}}
 async function downloadAudio(l){
  const avail=audioKeys(l),msg=$('#offlineMsg');if(!msg)return;
+ const voice=voicePreference();
+ if(neuralVoice(voice)){
+  if(!navigator.onLine){msg.textContent='Conecte à internet para gerar novos áudios.';return}
+  if(!confirm('Gerar até 10 áudios ainda não salvos para '+voice+'? Serão usados créditos gratuitos da API.'))return;
+  let n=0;try{for(const key of avail){if(await geminiCached(key,voice))continue;if(n>=10)break;msg.textContent='Gerando áudio '+(n+1)+' de até 10…';await geminiAudio({key,text:data.audio[key],lines:data.audioSegments?.[key],voice,token});n++}msg.textContent=n+' áudios preparados. Repita depois para continuar.'}catch(e){msg.textContent=n+' áudios preparados. '+e.message}return;
+ }
+ if(voice==='device'){msg.textContent='Baixe os dados de voz francesa nas configurações do Android.';return}
+
  if(!navigator.onLine){msg.textContent='Conecte-se para baixar os áudios.';return}
  if(!avail.length){msg.textContent='O servidor não possui áudios pré-gerados para este nível.';return}
  try{let c=await caches.open('mf-audio-v1'),done=0;for(let i=0;i<avail.length;i+=6){await Promise.all(avail.slice(i,i+6).map(async k=>{let url='/audio/'+k+'.mp3';if(!(await c.match(url)))await c.add(url);done++}));msg.textContent=done+' de '+avail.length+' áudios baixados';}msg.textContent='Áudios armazenados: '+done+'.';navigator.storage?.persist?.().catch(()=>{})}catch{msg.textContent='Download interrompido; tente novamente. Os arquivos baixados foram mantidos.'}
 }
 async function removeAudio(l){
  if(!confirm('Remover o pacote de áudio deste nível? O progresso será preservado.'))return;
+ const voice=voicePreference();if(neuralVoice(voice)){try{const c=await caches.open(GEMINI_CACHE);for(const k of audioKeys(l))await c.delete(cachePath(k,voice));audioStatus(l)}catch{if($('#offlineMsg'))$('#offlineMsg').textContent='Não foi possível remover o áudio.'}return}
  try{const c=await caches.open('mf-audio-v1'),usedElsewhere=new Set(levels.filter(x=>x!==l).flatMap(audioKeys));for(const k of audioKeys(l))if(!usedElsewhere.has(k))await c.delete('/audio/'+k+'.mp3');audioStatus(l)}catch{if($('#offlineMsg'))$('#offlineMsg').textContent='Não foi possível remover o pacote.'}
 }
-function render(){if(!data)return;clearRecording();let [route,id]=(location.hash.slice(1)||'home').split('/');document.querySelectorAll('#nav a').forEach(a=>{const active=a.hash==='#'+route;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(route==='home')home();else if(route==='course'||route==='review')course(route==='review');else if(route==='unit')unit(id);else if(route==='lesson')lesson(id);else if(route==='grammar')grammar(id);else if(route==='vocab')vocab(id);else if(route==='library')library();else if(route==='quiz')renderQuiz();else if(route==='mistakes')mistakes();else if(route==='cards')cards();else if(route==='settings')settings();else if(route==='conversation')conversation(id);else home();window.scrollTo(0,0)}
+function addGeminiButtons(route){
+ if(!['lesson','grammar','vocab','unit','cards','mistakes'].includes(route))return;
+ for(const card of app.querySelectorAll('.card')){
+  if(card.querySelector('[data-action="gemini-question"]')||card.querySelector('.card')||(route==='cards'&&card.tagName!=='ARTICLE'))continue;
+  const b=document.createElement('button');b.className='secondary small gemini-help';b.dataset.action='gemini-question';b.textContent='✦ Tirar dúvida com Gemini';card.append(b);
+ }
+}
+let geminiDialog=null;
+function showGemini(b){
+ geminiDialog?.remove();
+ const [route,id]=(location.hash.slice(1)||'home').split('/');
+ let context='Nível de estudo: '+level+'\n';
+ if(route==='quiz'&&quiz?.qs[quiz.i]){
+  const q=quiz.qs[quiz.i],answered=quiz.chosen!==null;
+  context+='Capítulo: '+quiz.heading+'\nExercício: '+q.question+'\n'+(q.passage||'')+'\n'+(answered?'Respondido: '+quiz.chosen+'\nResposta-modelo: '+q.correct+'\n'+(q.detail||''):'Exercício em andamento: dê pistas, não revele a solução. Opções: '+(q.options||[]).join(' | '));
+ }else{
+  const l=getLesson(id),u=getUnit(id)||getUnit(l?.unitId);if(u)context+='Capítulo: '+ptTitle(u)+'\n';if(l)context+='Microaula: '+l.title+' — '+l.objective+'\n';
+  const card=b.closest('.card');context+=(card?.innerText||app.querySelector('h1')?.innerText||'').replace(/✦ Tirar dúvida com Gemini/g,'').slice(0,5700);
+  const draft=card?.querySelector('textarea');if(draft?.value)context+='\nMinha produção: '+draft.value.slice(0,900);
+ }
+ context=context.slice(0,6900);
+ const dlg=document.createElement('dialog');dlg.className='gemini-dialog';geminiDialog=dlg;
+ dlg.innerHTML='<form method="dialog"><div class="row spread"><h2>✦ Professor Gemini</h2><button class="secondary" aria-label="Fechar">Fechar</button></div></form><p>Contexto desta atividade. A pergunta e o conteúdo selecionado serão enviados ao Google; não coloque informações pessoais.</p><details><summary>Ver contexto enviado</summary><pre id="gemini-context"></pre></details><label for="gemini-query">Sua dúvida</label><textarea id="gemini-query" class="input" rows="3" maxlength="1000" placeholder="Por que esta resposta está correta?"></textarea><div class="row"><button id="gemini-send">Perguntar</button><button id="gemini-explain" class="secondary">Explique este conteúdo</button></div><p id="gemini-status" role="status"></p><div id="gemini-reply"></div>';
+ document.body.append(dlg);dlg.querySelector('#gemini-context').textContent=context;dlg.showModal();
+ let busy=false,last='';
+ async function ask(q){
+  if(busy||!q.trim())return;busy=true;
+  const st=dlg.querySelector('#gemini-status'),res=dlg.querySelector('#gemini-reply');st.textContent='Consultando Gemini…';
+  try{const x=await geminiAsk((context+(last?'\nExplicação anterior: '+last.slice(-1600):'')).slice(0,7000),q,token);last=x.answer;res.textContent=x.answer;st.textContent=x.cached?'Explicação salva neste aparelho.':'Explicação do Gemini. Confira o conteúdo; a IA pode errar.'}
+  catch(e){st.textContent=e.message}finally{busy=false}
+ }
+ dlg.querySelector('#gemini-send').onclick=()=>ask(dlg.querySelector('#gemini-query').value);
+ dlg.querySelector('#gemini-explain').onclick=()=>ask('Explique este conteúdo em português, com exemplos em francês.');
+ dlg.addEventListener('close',()=>{dlg.remove();if(geminiDialog===dlg)geminiDialog=null});
+}
+function render(){if(!data)return;clearRecording();let [route,id]=(location.hash.slice(1)||'home').split('/');document.querySelectorAll('#nav a').forEach(a=>{const active=a.hash==='#'+route;a.classList.toggle('active',active);if(active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});if(route==='home')home();else if(route==='course'||route==='review')course(route==='review');else if(route==='unit')unit(id);else if(route==='lesson')lesson(id);else if(route==='grammar')grammar(id);else if(route==='vocab')vocab(id);else if(route==='library')library();else if(route==='quiz')renderQuiz();else if(route==='mistakes')mistakes();else if(route==='cards')cards();else if(route==='settings')settings();else if(route==='conversation')conversation(id);else home();addGeminiButtons(route);window.scrollTo(0,0)}
 app.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-action]');if(!b)return;const a=b.dataset.action,v=b.dataset.value;
- if(a==='route')navigate(v);
+ if(a==='gemini-question')showGemini(b);
+ else if(a==='voice-preview')playGeminiPreview(b);
+ else if(a==='route')navigate(v);
  else if(a==='conversation-unit'||a==='conversation-lesson'){conversationLevel='';conversationUnit='';conversationLesson='';navigate(v?'conversation/'+v:'conversation')}
  else if(a==='chat-open')copyConversation(true);else if(a==='chat-copy')copyConversation();
  else if(a==='level'){level=v;setPref('mf-level',v);render()}
@@ -342,7 +407,9 @@ app.addEventListener('click',async e=>{
  else if(a==='retry-errors'){const qs=recentErrors().map(e=>({id:e.key,question:e.value.question,options:e.value.options,answers:e.value.answers||[e.value.solution],correct:e.value.solution,detail:e.value.detail,skill:e.value.skill,audio:e.value.audio,type:e.value.exerciseType||'choice',passage:e.value.passage,transcript:e.value.transcript,tokens:e.value.tokens,unitId:e.value.unitId,lessonId:e.value.lessonId}));await startQuiz(qs,'Revisão de erros',null,'review')}
  else if(a==='self-practice'){const [id,k]=v.split('|'),l=getLesson(id),t=l?.[k];if(!t)return;event('attempt',id+'-self-'+k,{correct:true,chosen:'Prática autorregistrada, sem avaliação automática',question:t.prompt,options:[],solution:t.model,detail:'Autoavaliação, não nota de domínio.',skill:k,lessonId:id,unitId:l.unitId});$('#practice-'+k+'-status').textContent='Prática registrada. Compare com o modelo; não foi avaliada automaticamente.'}
  else if(a==='record-start')startRecording();else if(a==='record-stop')stopRecording();else if(a==='record-clear')clearRecording();
- else if(a==='audio')playAudio(v);else if(a==='audio-stop')stopAudio();
+ else if(a==='audio'){const label=b.textContent;b.disabled=true;b.textContent='Preparando…';try{await playAudio(v)}finally{b.textContent=label;b.disabled=false}}else if(a==='audio-stop')stopAudio();
+ else if(a==='prepare-lesson-audio'){const l=getLesson(v),voice=voicePreference();if(!l||!neuralVoice(voice)){alert('Selecione uma voz Gemini nas configurações.');return}if(!navigator.onLine){alert('Conecte à internet para preparar os áudios.');return}const keys=[...new Set([...l.examples.map(x=>x.audio),l.reading.audio,l.dialogue.audio,...l.dialogue.lines.map(x=>x.audio)])].filter(Boolean);b.disabled=true;let n=0;try{for(const key of keys){b.textContent='Preparando '+(n+1)+'/'+keys.length;await geminiAudio({key,text:data.audio[key],lines:data.audioSegments?.[key],voice,token});n++}b.textContent='Áudios preparados ✓'}catch(e){alert(n+' de '+keys.length+' preparados. '+e.message);b.textContent='Continuar preparação'}finally{b.disabled=false}}
+
  else if(a==='save-card'){if(!events.some(e=>e.type==='card'&&e.key===v))event('card',v,true);b.textContent='Guardado ✓';b.disabled=true}
  else if(a==='save-set'){const group=data.vocabulary.find(x=>x.id===v);for(const w of group.words){const k=vocabKey(v,w);if(!events.some(e=>e.type==='card'&&e.key===k))event('card',k,true)}b.textContent='Lista guardada ✓';b.disabled=true}
  else if(a==='flip'){cardFace=true;cards()}

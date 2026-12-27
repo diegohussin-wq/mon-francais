@@ -1,6 +1,7 @@
 // Mon Français — Cloudflare Workers / D1 adapter, AGPL-3.0.
 import {validSyncKey,verifySyncAuthorization} from './public/sync-auth.js';
 import {validEvent,parseStoredEvent,parseCursor,deltaPage,MAX_BATCH,PAGE_SIZE} from './public/progress.js';
+import {geminiRoute} from './gemini.mjs';
 const LIMIT=2*1024*1024;
 const headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'};
 const json=(status,value)=>new Response(JSON.stringify(value),{status,headers});
@@ -14,7 +15,8 @@ async function readBody(request){
 export default {
  async fetch(request,env){
   const url=new URL(request.url),path=url.pathname;
-  if(path==='/api/health')return json(200,{ok:!!env.DB,syncConfigured:validSyncKey(env.SYNC_TOKEN)&&!!env.DB});
+  if(path==='/api/health')return json(200,{ok:!!env.DB,syncConfigured:validSyncKey(env.SYNC_TOKEN)&&!!env.DB,geminiConfigured:!!env.GEMINI_API_KEY});
+  if(path.startsWith('/api/gemini/'))return geminiRoute(request,env);
   if(path!=='/api/sync'){if(path.startsWith('/api/'))return json(404,{error:'Rota não encontrada'});return env.ASSETS.fetch(request)}
   if(!validSyncKey(env.SYNC_TOKEN))return json(503,{error:'Sincronização ainda não configurada no servidor.'});
   if(!await verifySyncAuthorization(request.headers.get('Authorization'),env.SYNC_TOKEN))return json(401,{error:'A chave de sincronização não corresponde à cadastrada.'});

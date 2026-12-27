@@ -3,7 +3,7 @@ import dataclasses, importlib, sys, json, pathlib, hashlib
 root=pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(root/'upstream/backend'))
 levels=['A1','A2','B1','B2','C1','C2']
-catalog={'version':'0.2.0','source':'https://github.com/artcc/freelingo','levels':levels,'units':[],'grammar':[],'vocabulary':[],'phrasebook':[]}
+catalog={'version':'0.3.0','source':'https://github.com/artcc/freelingo','levels':levels,'units':[],'grammar':[],'vocabulary':[],'phrasebook':[]}
 for level in levels:
     for module,key,attr in [('curriculum','units','UNITS'),('grammar','grammar','GRAMMAR_TOPICS'),('vocabulary','vocabulary','SETS'),('phrasebook','phrasebook','CATEGORIES')]:
         mod=importlib.import_module('app.data.fr.'+module+'_'+level.lower())

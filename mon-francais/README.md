@@ -1,4 +1,4 @@
-# Mon Français — PWA local-first (0.2.0)
+# Mon Français — PWA local-first (0.3.0)
 
 [Guia de atualização 0.2](UPGRADE-0.2.md)
 
@@ -71,3 +71,9 @@ Autorização inicial (não envie credenciais em chat nem faça commit delas):
 5. Não habilite planos pagos. A automação não modifica a assinatura Cloudflare. O endpoint de sincronização exige chave; o curso estático é público.
 
 Não haverá necessidade de voltar ao painel Cloudflare a cada alteração, enquanto os segredos forem válidos. Revogue ou substitua o token de API no Cloudflare se houver suspeita de vazamento. A execução inicial depende de autorização, e o resultado real do deploy deve ser conferido após o primeiro run. 
+
+## Gemini opcional (versão 0.3)
+- O projeto precisa de uma chave do Google AI Studio em um projeto **Free Tier**, sem faturamento habilitado; assinatura Gemini Plus não substitui a chave da API. Cadastre `GEMINI_API_KEY` como secret no GitHub Actions, não no código. O workflow o copia para o Worker.
+- Seis vozes Gemini selecionáveis; áudios criados sob demanda, salvos no cache local por texto/voz. A primeira geração depende de internet, chave e cota. A preparação offline gera até 10 áudios por ação. As vozes antiga e local são opções explícitas; não há fallback robótico automático quando Gemini falha.
+- Tutor contextual em exercícios, aulas, gramática, vocabulário e flashcards. Respostas reaproveitadas localmente quando a pergunta e contexto são os mesmos. O Google recebe apenas o contexto apresentado e a pergunta, não a chave de sincronização.
+- Limites do aplicativo: 20 dúvidas e 40 gerações por dia (horário Pacific), além dos limites independentes do Google. Sem fallback pago e sem ativação de faturamento. O usuário deve manter o projeto no Free Tier e confirmar os termos e sua elegibilidade.
